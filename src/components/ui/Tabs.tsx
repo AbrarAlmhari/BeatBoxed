@@ -106,6 +106,21 @@ export const STILL = 'touch-pan-y touch-pinch-zoom'
 export function StickyBar({ className, children }: { className?: string; children: ReactNode }) {
   const bar = useRef<HTMLDivElement>(null)
   const stuck = useStuck(bar, true)
+  // Its height, for anything that sticks just under it (the Stats tab's
+  // time range).
+  useEffect(() => {
+    const el = bar.current
+    if (!el) return
+    const root = document.documentElement
+    const publish = () => root.style.setProperty('--stickybar-h', `${el.offsetHeight}px`)
+    publish()
+    const ro = new ResizeObserver(publish)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      root.style.removeProperty('--stickybar-h')
+    }
+  }, [])
   return (
     <div
       ref={bar}

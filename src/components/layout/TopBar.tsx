@@ -74,6 +74,17 @@ export function TopBar() {
     return () => ro.disconnect()
   }, [])
 
+  // From md up the bar is see-through at the top of the page (so it doesn't
+  // cut a band through the page's glow) and solid once anything scrolls
+  // under it.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > 0)
+    check()
+    window.addEventListener('scroll', check, { passive: true })
+    return () => window.removeEventListener('scroll', check)
+  }, [location.pathname])
+
   const pageTitle = PAGE_TITLES[location.pathname]
   const home = location.pathname === '/'
   const showBack = shouldShowBack(location.pathname) && !pageTitle
@@ -85,7 +96,8 @@ export function TopBar() {
       className={cn(
         'sticky top-0 z-20 -mx-4 mb-2 items-center',
         profilePage ? 'hidden md:flex' : 'flex',
-        'glass-bar min-h-14 gap-2 border-b border-line px-4 py-2 sm:-mx-6 sm:px-6 md:border-b-0 md:bg-transparent md:backdrop-blur-none lg:-mx-8 lg:px-8'
+        'glass-bar min-h-14 gap-2 border-b border-line px-4 py-2 sm:-mx-6 sm:px-6 md:border-b-0 lg:-mx-8 lg:px-8',
+        !scrolled && 'md:bg-transparent'
       )}
     >
       {showBack ? (

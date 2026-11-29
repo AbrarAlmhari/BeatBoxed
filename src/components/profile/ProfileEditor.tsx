@@ -147,7 +147,7 @@ export function ProfileEditor({
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="animate-fade-in mx-auto flex w-full max-w-xl flex-col gap-6 motion-reduce:animate-none">
-      <header className="glass-bar sticky top-0 z-10 -mx-4 flex min-h-14 items-center justify-between border-b border-line px-4 sm:-mx-6 sm:px-6 md:top-16">
+      <header className="glass-bar sticky top-0 z-10 -mx-4 flex min-h-14 items-center justify-between border-b border-line px-4 sm:-mx-6 sm:px-6 md:top-[var(--topbar-h,68px)]">
         <button
           type="button"
           onClick={onCancel}

@@ -177,13 +177,11 @@
 }
 
 /*
- * Sticky bars (top bar, tab bars, mini player, bottom nav): the page shows
- * through, dark and blurred, so content scrolling under them stays legible.
+ * Sticky bars (top bar, mini player, Edit profile's header): solid, so
+ * nothing scrolling under them shows through.
  */
 @utility glass-bar {
-  background-color: color-mix(in oklab, var(--color-background) 90%, transparent);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
+  background-color: var(--color-background);
 }
 
 /*
