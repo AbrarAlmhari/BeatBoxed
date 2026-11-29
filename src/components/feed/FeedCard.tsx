@@ -99,7 +99,8 @@ export function FeedCard({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {/* Who and when, on one line. On their own profile: stars and when. */}
+        {/* Who (name over handle) and when, stars and the menu at the top
+            right. On their own profile: just stars and when. */}
         {profile ? (
           <div className="-my-1.5 flex min-h-8 items-center gap-2">
             <StarRating value={review.rating} size={14} />
@@ -110,19 +111,22 @@ export function FeedCard({
             {menu}
           </div>
         ) : (
-          <div className="-my-1.5 flex min-h-8 items-center gap-1.5">
+          <div className="-my-1.5 flex items-start justify-between gap-2">
             <ReviewByline
               href={`/profile/${review.userId}`}
               name={isOwn ? 'You' : name}
+              handle={review.author?.username ? `@${review.author.username}` : undefined}
               meta={
                 <>
-                  {review.author?.username && `@${review.author.username} · `}
                   {timeAgo(review.createdAt)}
                   {review.edited && ' · edited'}
                 </>
               }
             />
-            {menu}
+            <div className="flex shrink-0 items-center gap-1 pt-1">
+              <StarRating value={review.rating} size={14} />
+              {menu}
+            </div>
           </div>
         )}
 
@@ -194,10 +198,10 @@ export function FeedCard({
           </button>
         </div>
 
+        {/* Stars now sit in the header, top right, next to the menu. */}
         <ReviewConversation
           review={review}
           song={{ id: song.id, title: song.title, artistName: song.artistName, coverUrl: song.coverUrl }}
-          leading={profile ? undefined : <StarRating value={review.rating} size={13} glow />}
         />
       </div>
     </article>
@@ -230,18 +234,48 @@ export function ReviewAvatar({ name, url }: { name: string; url?: string | null 
   )
 }
 
-/** Name, then handle and time in grey, on one line that truncates. */
-export function ReviewByline({ href, name, meta }: { href: string; name: string; meta: ReactNode }) {
+/**
+ * Name, then (where given) the handle on its own line under it, then time
+ * in grey. Without a handle, time sits right after the name on one line.
+ */
+export function ReviewByline({
+  href,
+  name,
+  handle,
+  meta,
+}: {
+  href: string
+  name: string
+  /** @username, under the name. Omitted where there is none. */
+  handle?: string
+  meta: ReactNode
+}) {
+  if (!handle) {
+    return (
+      <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+        <Link
+          to={href}
+          dir="auto"
+          className="min-w-0 max-w-[65%] shrink-0 truncate text-[15px] font-semibold leading-snug transition-colors duration-200 ease-soft hover:text-accent"
+        >
+          {name}
+        </Link>
+        <span className="min-w-0 truncate text-[13.5px] text-muted-foreground">{meta}</span>
+      </span>
+    )
+  }
   return (
-    <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+    <span className="flex min-w-0 flex-1 flex-col">
       <Link
         to={href}
         dir="auto"
-        className="min-w-0 max-w-[65%] shrink-0 truncate text-[15px] font-semibold leading-snug transition-colors duration-200 ease-soft hover:text-accent"
+        className="min-w-0 truncate text-[15px] font-semibold leading-snug transition-colors duration-200 ease-soft hover:text-accent"
       >
         {name}
       </Link>
-      <span className="min-w-0 truncate text-[13.5px] text-muted-foreground">{meta}</span>
+      <span className="min-w-0 truncate text-[13.5px] text-muted-foreground">
+        {handle} · {meta}
+      </span>
     </span>
   )
 }
