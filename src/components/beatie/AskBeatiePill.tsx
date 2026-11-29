@@ -4,7 +4,7 @@ import { useAuth } from '@/lib/auth'
 import { cn } from '@/lib/cn'
 
 /** How long the hello bubble stays if nobody taps it. */
-const HELLO_MS = 6000
+const HELLO_MS = 3000
 /** How long it takes to fold away (none with reduced motion). */
 const LEAVE_MS = 250
 
