@@ -116,9 +116,7 @@ export function ProfileHero({
         ) : (
           <span className="w-10" />
         )}
-        <p aria-hidden className="min-w-0 truncate px-2 text-[15px] font-semibold">
-          {profile.username ? `@${profile.username}` : name}
-        </p>
+        <span className="min-w-0 flex-1" />
         {isOwn ? gear : <ProfileMenu person={menuPerson} isOwn={isOwn} />}
       </div>
 
