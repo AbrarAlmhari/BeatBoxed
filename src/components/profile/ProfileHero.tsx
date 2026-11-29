@@ -120,39 +120,26 @@ export function ProfileHero({
         {isOwn ? gear : <ProfileMenu person={menuPerson} isOwn={isOwn} />}
       </div>
 
-      {/* Phones: the ringed picture with the three counts beside it. */}
+      {/* Phones: the ringed picture with name, handle and counts beside it,
+          the same shape as the wide layout below, just smaller — rather
+          than counts above and name below, which left the space beside the
+          name empty. */}
       {!wide && (
-      <>
       <div className="flex items-center gap-4 md:hidden">
         <Avatar url={profile.avatarUrl} name={name} />
-        <ul aria-label="Profile counts" className="flex flex-1 justify-around text-center">
-          {showReviewCount && (
-            <li className="flex min-h-11 flex-1 flex-col items-center justify-center">
-              <PhoneNum value={profile.reviewCount} />{' '}
-              <PhoneLabel>{profile.reviewCount === 1 ? 'review' : 'reviews'}</PhoneLabel>
-            </li>
-          )}
-          <li className="flex-1">
-            <button type="button" onClick={() => onOpenList('followers')} className="flex min-h-11 w-full flex-col items-center justify-center">
-              <PhoneNum value={profile.followerCount} />{' '}
-              <PhoneLabel>{profile.followerCount === 1 ? 'follower' : 'followers'}</PhoneLabel>
-            </button>
-          </li>
-          <li className="flex-1">
-            <button type="button" onClick={() => onOpenList('following')} className="flex min-h-11 w-full flex-col items-center justify-center">
-              <PhoneNum value={profile.followingCount} />{' '}
-              <PhoneLabel>following</PhoneLabel>
-            </button>
-          </li>
-        </ul>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h1 dir="auto" className="truncate font-heading text-[20px] font-bold leading-tight">
+            {name}
+          </h1>
+          {profile.username && <p className="truncate text-[13px] text-muted-foreground">@{profile.username}</p>}
+          <FollowCounts
+            reviews={showReviewCount ? profile.reviewCount : undefined}
+            followers={profile.followerCount}
+            following={profile.followingCount}
+            onOpenList={onOpenList}
+          />
+        </div>
       </div>
-      <div className="-mt-1 flex min-w-0 flex-col md:hidden">
-        <h1 dir="auto" className="truncate font-heading text-[18px] font-bold leading-tight">
-          {name}
-        </h1>
-        {profile.username && <p className="truncate text-[13px] text-muted-foreground">@{profile.username}</p>}
-      </div>
-      </>
       )}
 
       {wide && (
@@ -365,12 +352,4 @@ function Count({ value, label, onClick }: { value: number; label: string; onClic
       </button>
     </li>
   )
-}
-
-/** The phone header's counts: a big number over a small capitalised word. */
-function PhoneNum({ value }: { value: number }) {
-  return <span className="font-heading text-[18px] font-bold leading-tight tabular-nums">{value.toLocaleString()}</span>
-}
-function PhoneLabel({ children }: { children: ReactNode }) {
-  return <span className="text-[12px] capitalize text-muted-foreground">{children}</span>
 }

@@ -46,9 +46,9 @@ export function FeedCard({
   highlight?: boolean
   onDeleted: (review: FeedReview) => void
   /**
-   * profile: on someone's own profile the author row would only repeat
-   * whose page it is, so it becomes stars and date; the body is clamped to
-   * four lines with "Read more", and the text opens the review.
+   * profile: the same header as the feed (picture, name, handle, stars);
+   * the body is clamped to four lines with "Read more", and the text opens
+   * the review.
    */
   variant?: 'feed' | 'profile'
   /**
@@ -92,26 +92,14 @@ export function FeedCard({
       data-highlighted={flash || undefined}
       className={cn(reviewRowClass, flash && 'bg-primary/[0.09]')}
     >
-      {!profile && (
-        <Link to={`/profile/${review.userId}`} className="shrink-0" aria-hidden tabIndex={-1}>
-          <ReviewAvatar name={name} url={review.author?.avatarUrl} />
-        </Link>
-      )}
+      <Link to={`/profile/${review.userId}`} className="shrink-0" aria-hidden tabIndex={-1}>
+        <ReviewAvatar name={name} url={review.author?.avatarUrl} />
+      </Link>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {/* Who (name over handle) and when, stars and the menu at the top
-            right. On their own profile: just stars and when. */}
-        {profile ? (
-          <div className="-my-1.5 flex min-h-8 items-center gap-2">
-            <StarRating value={review.rating} size={14} />
-            <span className="min-w-0 flex-1 truncate text-meta text-muted-foreground">
-              {timeAgo(review.createdAt)}
-              {review.edited && ' · edited'}
-            </span>
-            {menu}
-          </div>
-        ) : (
-          <div className="-my-1.5 flex items-start justify-between gap-2">
+            right. The same on Home and on profiles. */}
+        <div className="-my-1.5 flex items-start justify-between gap-2">
             <ReviewByline
               href={`/profile/${review.userId}`}
               name={isOwn ? 'You' : name}
@@ -128,7 +116,6 @@ export function FeedCard({
               {menu}
             </div>
           </div>
-        )}
 
         {review.title &&
           (profile ? (
