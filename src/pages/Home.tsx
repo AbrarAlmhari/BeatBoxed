@@ -405,8 +405,12 @@ export default function Home() {
           )}
         </div>
       </div>
-      {/* Outside the sticky row, so it scrolls away instead of covering posts. */}
-      {!tourOpen && <BeatieHello hello={hello} />}
+      {/* Outside the sticky row, so it scrolls away instead of covering posts.
+          Points at the pill on wide layouts; on phones Beatie is a header
+          button instead (above the chip row), so there it's pinned under
+          the header rather than here, where it would read as pointing at
+          "Mood". */}
+      {!tourOpen && <BeatieHello hello={hello} phone={!wide} />}
 
       {/* #10 and #9: the song of the week (unless folded into the tab
           row), then today's check-in (or its "Today" bar). On both tabs. */}
