@@ -115,13 +115,17 @@ export function ProfileStatsTab({
   )
 }
 
-/** All time · This year · 30 days. Pinned under the tab bar on phones. */
+/**
+ * All time · This year · 30 days. Pinned right under the tab bar on phones,
+ * on a solid strip edge to edge, so nothing shows through around it.
+ */
 function RangeControl({ value, onChange }: { value: StatsRange; onChange: (r: StatsRange) => void }) {
   return (
+    <div className="sticky top-[calc(var(--topbar-h,0px)+var(--stickybar-h,45px))] z-[5] -mx-4 bg-background px-4 py-2 sm:-mx-6 sm:px-6 md:static md:col-span-5 md:mx-0 md:self-center md:bg-transparent md:p-0">
     <div
       role="group"
       aria-label="Time range"
-      className="sticky top-14 z-[5] flex gap-1.5 rounded-card border border-line bg-surface p-1 shadow-card md:static md:col-span-5 md:self-center"
+      className="flex gap-1.5 rounded-card border border-line bg-surface p-1 shadow-card"
     >
       {STATS_RANGES.map((r) => (
         <button
@@ -139,6 +143,7 @@ function RangeControl({ value, onChange }: { value: StatsRange; onChange: (r: St
           {r.label}
         </button>
       ))}
+    </div>
     </div>
   )
 }

@@ -112,7 +112,7 @@ export function SetupFrame({
         {children}
       </main>
 
-      <footer className="sticky bottom-0 -mx-4 mt-6 flex flex-col items-center gap-3 bg-gradient-to-t from-background via-background to-background/0 px-4 pt-6 sm:-mx-6 sm:px-6">
+      <footer className="sticky bottom-0 -mx-4 mt-6 flex flex-col items-center gap-3 border-t border-line bg-background px-4 pt-4 sm:-mx-6 sm:px-6">
         {footerNote && <p className="text-button text-accent">{footerNote}</p>}
         <button
           type="button"

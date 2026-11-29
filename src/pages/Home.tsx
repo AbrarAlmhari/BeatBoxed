@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { PenLine } from 'lucide-react'
-import { FeedCard } from '@/components/feed/FeedCard'
-import { ReviewComposer } from '@/components/feed/ReviewComposer'
-import { AskBeatieSheet } from '@/components/beatie/AskBeatieSheet'
+import { FeedCard, reviewListClass } from '@/components/feed/FeedCard'
 import { CheckinCard } from '@/components/mood/CheckinCard'
 import { SongOfTheWeekFull, SongOfTheWeekMini } from '@/components/mood/SongOfTheWeek'
 import { AskBeatiePill, BeatieHello, useBeatieHello } from '@/components/beatie/AskBeatiePill'
@@ -15,8 +13,10 @@ import { Card, cardClass } from '@/components/ui/Card'
 import { EmptyState, emptyActionClass, emptySecondaryActionClass } from '@/components/ui/EmptyState'
 import { PageGlow } from '@/components/ui/PageGlow'
 import { Skeleton, SkeletonList } from '@/components/ui/Skeleton'
-import { Tabs, useStuck } from '@/components/ui/Tabs'
+import { useStuck } from '@/components/ui/Tabs'
+import { useWideLayout } from '@/lib/conversations'
 import { useAuth } from '@/lib/auth'
+import { useCreate } from '@/lib/create'
 import { useProfile } from '@/hooks/useProfile'
 import { useToast } from '@/lib/toast'
 import { useSongOfTheWeek } from '@/lib/songOfTheWeek'
@@ -109,8 +109,8 @@ export default function Home() {
    */
   const [pinned, setPinned] = useState<FeedReview[]>([])
   const [highlightId, setHighlightId] = useState<string | null>(null)
-  const [composing, setComposing] = useState(false)
-  const [askingBeatie, setAskingBeatie] = useState(false)
+  const create = useCreate()
+  const wide = useWideLayout()
   const hello = useBeatieHello()
 
   /* Song of the week: full at the top, or folded into the tab row. */
@@ -319,7 +319,6 @@ export default function Home() {
   }
 
   function handlePosted(review: FeedReview) {
-    setComposing(false)
     // A rating with little or no text is saved to the song but doesn't
     // belong in the feed, so it isn't pinned there either.
     if (feedLength(review.body ?? '') < FEED_MIN_BODY_CHARS) {
@@ -347,6 +346,13 @@ export default function Home() {
     })
   }
 
+  // While Home is open, a review posted from the shared composer (Create
+  // or the row below) goes to the top of the feed.
+  useEffect(() => {
+    create.setPostedHandler(handlePosted)
+  })
+  useEffect(() => () => create.setPostedHandler(null), [create])
+
   function handleDeleted(review: FeedReview) {
     const drop = (list: FeedReview[]) => list.filter((r) => r.id !== review.id)
     setPinned(drop)
@@ -364,7 +370,7 @@ export default function Home() {
     // Full width, so the glow spreads past the feed column on desktop.
     <div className="relative isolate">
       <PageGlow strength="soft" />
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 pb-4">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 pb-4 md:gap-5">
       <h1 className="sr-only">Home</h1>
 
       {/* Stays under the top bar while the feed scrolls. Solid once stuck
@@ -381,47 +387,47 @@ export default function Home() {
         )}
       >
         {/* The pill sits on the tab row's line but outside the tablist. */}
-        <div className="flex items-center gap-2 border-b border-line-strong">
-          <Tabs
-            tabs={TABS}
-            value={tab}
-            onChange={setTab}
-            label="Feed"
-            idPrefix="feed"
-            fill={false}
-            underline={false}
-          />
+        <div className="flex min-h-[50px] items-center gap-2 py-2">
+          <FeedChips value={tab} onChange={setTab} />
           <div className="flex-1" />
           {sotw.week && sotw.timer && sotw.folded && (
             <SongOfTheWeekMini ref={miniRecord} timer={sotw.timer} onOpen={openWeek} />
           )}
-          <AskBeatiePill
-            onOpen={() => {
-              hello.dismiss()
-              setAskingBeatie(true)
-            }}
-          />
+          {/* Phone: the mood questions behind a chip; Beatie is in the header. */}
+          {!wide && <CheckinCard variant="sheet" />}
+          {wide && (
+            <AskBeatiePill
+              onOpen={() => {
+                hello.dismiss()
+                create.openBeatie()
+              }}
+            />
+          )}
         </div>
       </div>
-      {/* Outside the sticky row, so it scrolls away instead of covering posts. */}
-      {!tourOpen && <BeatieHello hello={hello} />}
+      {/* Outside the sticky row, so it scrolls away instead of covering posts.
+          Points at the pill on wide layouts; on phones Beatie is a header
+          button instead (above the chip row), so there it's pinned under
+          the header rather than here, where it would read as pointing at
+          "Mood". */}
+      {!tourOpen && <BeatieHello hello={hello} phone={!wide} />}
 
       {/* #10 and #9: the song of the week (unless folded into the tab
           row), then today's check-in (or its "Today" bar). On both tabs. */}
       {sotw.week && sotw.timer && !sotw.folded && (
         <SongOfTheWeekFull ref={bigRecord} week={sotw.week} timer={sotw.timer} onFold={foldWithArrow} />
       )}
-      <CheckinCard />
+      {wide && <CheckinCard />}
 
       <WelcomeCard />
 
       {/* The way in to writing: looks like a field, opens the composer. */}
       <button
         type="button"
-        onClick={() => setComposing(true)}
+        onClick={() => create.openComposer()}
         aria-label="Write a review: what song is on your mind?"
         data-tour="composer"
-        className={cn(cardClass({ interactive: true }), 'flex items-center gap-3 text-left')}
+        className={cn(cardClass({ interactive: true }), 'flex items-center gap-3 text-left max-md:hidden')}
       >
         {avatarUrl ? (
           <img src={avatarUrl} alt="" className="size-10 shrink-0 rounded-full object-cover" />
@@ -461,7 +467,7 @@ export default function Home() {
               title="No takes yet"
               detail="Be the first: pick a song and say what you hear in it."
               action={
-                <button type="button" onClick={() => setComposing(true)} className={emptyActionClass}>
+                <button type="button" onClick={() => create.openComposer()} className={emptyActionClass}>
                   Write a review
                 </button>
               }
@@ -469,17 +475,19 @@ export default function Home() {
           )
         ) : (
           <>
-            {visible.map((r, i) => (
-              // The first card is the tour's "This is your feed".
-              <div
-                key={r.id}
-                data-tour={i === 0 ? 'feed-review' : undefined}
-                data-feed-index={i}
-                data-feed-review={r.id}
-              >
-                <FeedCard review={r} highlight={r.id === highlightId} onDeleted={handleDeleted} />
-              </div>
-            ))}
+            <div className={reviewListClass}>
+              {visible.map((r, i) => (
+                // The first card is the tour's "This is your feed".
+                <div
+                  key={r.id}
+                  data-tour={i === 0 ? 'feed-review' : undefined}
+                  data-feed-index={i}
+                  data-feed-review={r.id}
+                >
+                  <FeedCard review={r} highlight={r.id === highlightId} onDeleted={handleDeleted} />
+                </div>
+              ))}
+            </div>
 
             <div ref={sentinel} aria-hidden className="h-px" />
             {current.loadingMore && (
@@ -495,40 +503,76 @@ export default function Home() {
         )}
       </section>
 
-      <AskBeatieSheet open={askingBeatie} onClose={() => setAskingBeatie(false)} />
-
-      <ReviewComposer
-        open={composing}
-        onClose={() => setComposing(false)}
-        onPosted={handlePosted}
-      />
     </div>
     </div>
   )
 }
 
-/** Feed cards in outline: the song strip, who wrote it, a few lines. */
+/**
+ * For You and Following as chips: still a tablist (arrow keys move between
+ * them), same ids as before so the panel stays labelled.
+ */
+function FeedChips({ value, onChange }: { value: FeedTab; onChange: (t: FeedTab) => void }) {
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({})
+  function onKey(e: React.KeyboardEvent) {
+    const i = TABS.findIndex((t) => t.id === value)
+    let next = -1
+    if (e.key === 'ArrowRight') next = (i + 1) % TABS.length
+    else if (e.key === 'ArrowLeft') next = (i - 1 + TABS.length) % TABS.length
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = TABS.length - 1
+    if (next < 0) return
+    e.preventDefault()
+    onChange(TABS[next].id)
+    refs.current[TABS[next].id]?.focus()
+  }
+  return (
+    <div role="tablist" aria-label="Feed" onKeyDown={onKey} className="flex gap-2">
+      {TABS.map((t) => {
+        const active = t.id === value
+        return (
+          <button
+            key={t.id}
+            ref={(el) => {
+              refs.current[t.id] = el
+            }}
+            type="button"
+            role="tab"
+            id={`feed-tab-${t.id}`}
+            aria-selected={active}
+            aria-controls={`feed-panel-${t.id}`}
+            tabIndex={active ? 0 : -1}
+            onClick={() => onChange(t.id)}
+            className={cn('chip-v3 tap-44 transition-colors duration-200 ease-soft', active ? 'chip-on' : 'hover:text-foreground')}
+          >
+            {t.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Review rows in outline: avatar, who wrote it, a few lines, the song chip. */
 function FeedSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="flex flex-col gap-4" aria-hidden>
+    <div className={reviewListClass} aria-hidden>
       {Array.from({ length: count }, (_, i) => (
-        <Card key={i} shadow={false} className="flex flex-col gap-4">
-          <div className="flex items-center gap-3 rounded-inset bg-surface-2 p-2.5">
-            <Skeleton tone="inset" className="size-14 rounded-cover" />
-            <div className="flex flex-1 flex-col gap-2">
-              <Skeleton tone="inset" className="h-3.5 w-1/2" />
-              <Skeleton tone="inset" className="h-3 w-1/3" />
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <Skeleton className="size-9 rounded-full" />
-            <Skeleton className="h-3.5 w-28" />
-          </div>
-          <div className="flex flex-col gap-2">
+        <div key={i} className="flex gap-3 px-4 py-3 sm:px-5">
+          <Skeleton className="size-10 shrink-0 rounded-full" />
+          <div className="flex flex-1 flex-col gap-2.5">
+            <Skeleton className="h-3.5 w-40" />
             <Skeleton className="h-3 w-full" />
             <Skeleton className="h-3 w-5/6" />
+            <div className="flex items-center gap-2.5 rounded-inset border border-line p-1.5">
+              <Skeleton className="size-10 rounded-thumb" />
+              <div className="flex flex-1 flex-col gap-1.5">
+                <Skeleton className="h-3 w-1/2" />
+                <Skeleton className="h-2.5 w-1/3" />
+              </div>
+            </div>
           </div>
-        </Card>
+        </div>
       ))}
     </div>
   )

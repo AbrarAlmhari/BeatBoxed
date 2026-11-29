@@ -4,11 +4,14 @@ import { useAuth } from '@/lib/auth'
 import { cn } from '@/lib/cn'
 
 /** How long the hello bubble stays if nobody taps it. */
-const HELLO_MS = 6000
+const HELLO_MS = 3000
 /** How long it takes to fold away (none with reduced motion). */
 const LEAVE_MS = 250
 
-const helloKey = (userId: string) => `beatboxed:beatie-hello-seen:${userId}`
+/** Fired on window when a Beatie button outside Home opens the sheet. */
+export const BEATIE_OPENED = 'beatboxed:beatie-opened'
+
+const helloKey =(userId: string) => `beatboxed:beatie-hello-seen:${userId}`
 
 /**
  * Remembered per user in this browser. Storage can be unavailable (private
@@ -52,6 +55,13 @@ export function useBeatieHello(): BeatieHelloState {
     return () => clearTimeout(t)
   }, [user, dismiss])
 
+  // The phone header's Beatie button lives in the top bar; tapping it
+  // dismisses the bubble too.
+  useEffect(() => {
+    window.addEventListener(BEATIE_OPENED, dismiss)
+    return () => window.removeEventListener(BEATIE_OPENED, dismiss)
+  }, [dismiss])
+
   // Folds away, then leaves the page.
   useEffect(() => {
     if (state !== 'leaving') return
@@ -94,28 +104,39 @@ export function AskBeatiePill({ onOpen }: { onOpen: () => void }) {
 }
 
 /**
- * The hello bubble, under the pill's row. It takes its own space in the
- * page rather than floating over what's below (the composer), and folds
- * away when it goes.
+ * The hello bubble. On wide layouts it takes its own space under the pill's
+ * row; on phones the pill is the header's round Beatie button instead, well
+ * above the chip row, so there the bubble is pinned under the header on its
+ * own rather than dropped into the page flow (where it would land next to
+ * "Mood" and read as pointing at that instead). Either way it folds away
+ * when it goes.
  */
-export function BeatieHello({ hello }: { hello: BeatieHelloState }) {
+export function BeatieHello({ hello, phone = false }: { hello: BeatieHelloState; phone?: boolean }) {
   if (hello.state === 'hidden') return null
   const leaving = hello.state === 'leaving'
   return (
     <div
       className={cn(
-        'grid transition-[grid-template-rows,opacity] duration-250 ease-soft motion-reduce:transition-none',
-        leaving ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr]'
+        phone
+          ? 'fixed inset-x-4 z-30 flex justify-end'
+          : 'grid transition-[grid-template-rows,opacity] duration-250 ease-soft motion-reduce:transition-none',
+        !phone && (leaving ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr]')
       )}
+      style={phone ? { top: 'calc(var(--topbar-h, 68px) + 8px)' } : undefined}
     >
-      <div className="flex justify-end overflow-hidden pt-3">
+      <div className={cn('flex justify-end overflow-hidden', phone ? 'w-full' : 'pt-3')}>
         <button
           type="button"
           onClick={hello.dismiss}
           aria-label="Hi, I'm Beatie! Ask me about any song. Tap to dismiss."
-          className="animate-fade-in relative flex w-64 items-center gap-3 rounded-card border border-primary/40 bg-surface-2 p-3 text-left shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary motion-reduce:animate-none"
+          className={cn(
+            'relative flex w-64 items-center gap-3 rounded-card border border-primary/40 bg-surface-2 p-3 text-left shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary motion-reduce:animate-none',
+            phone
+              ? cn('transition-all duration-250 ease-soft', leaving ? 'opacity-0 -translate-y-1' : 'animate-fade-in')
+              : 'animate-fade-in'
+          )}
         >
-          {/* Points up at the pill. */}
+          {/* Points up at the pill (wide) or the header's Beatie button (phone). */}
           <span
             aria-hidden
             className="absolute -top-1.5 right-6 size-3 rotate-45 border-l border-t border-primary/40 bg-surface-2"

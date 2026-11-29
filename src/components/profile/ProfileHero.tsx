@@ -6,6 +6,7 @@ import { PageGlow } from '@/components/ui/PageGlow'
 import { tagLabel } from '@/lib/tags'
 import { ProfileMenu } from './ProfileMenu'
 import { cn } from '@/lib/cn'
+import { useWideLayout } from '@/lib/conversations'
 import { MuteBanner } from '@/components/mutes/MuteBanner'
 import type { ProfileList } from './ProfileListSheet'
 import type { ArtistCardModel, FollowState, ProfileDetail } from '@/lib/types'
@@ -50,6 +51,7 @@ export function ProfileHero({
   onEditTags?: () => void
 }) {
   const navigate = useNavigate()
+  const wide = useWideLayout()
   const name = profile.displayName || profile.username || 'Listener'
   const menuPerson = { id: profile.id, username: profile.username, name, avatarUrl: profile.avatarUrl }
   // React Router keeps its own position in history; 0 means this page was
@@ -60,7 +62,7 @@ export function ProfileHero({
     <button
       type="button"
       onClick={onEdit}
-      className="inline-flex min-h-11 items-center gap-2 rounded-button border border-line-strong bg-surface-2 px-4 text-button text-foreground transition-colors duration-200 ease-soft hover:bg-white/10"
+      className="btn-secondary px-4 text-button transition-colors duration-200 ease-soft hover:bg-white/10 max-md:flex-1"
     >
       <Pencil className="size-4" strokeWidth={1.75} aria-hidden />
       Edit profile
@@ -81,12 +83,15 @@ export function ProfileHero({
       <ProfileMenu person={menuPerson} isOwn={isOwn} />
     </>
   )
+  // Phones: the "⋯" moves up beside the handle when it's someone else's
+  // profile; your own keeps it next to Edit profile.
+  const phoneActions = isOwn ? actions : main
   const gear = (
     <Link
       to="/settings"
       aria-label="Settings"
       title="Settings"
-      className="grid size-11 shrink-0 place-items-center rounded-full bg-black/30 text-foreground backdrop-blur-md transition-colors duration-200 ease-soft hover:bg-black/45"
+      className="tap-44 round-btn bg-white/[0.06] text-foreground transition-colors duration-200 ease-soft hover:bg-white/10"
     >
       <Settings className="size-5" strokeWidth={1.75} />
     </Link>
@@ -104,17 +109,41 @@ export function ProfileHero({
             type="button"
             onClick={() => navigate(-1)}
             aria-label="Back"
-            className="grid size-11 place-items-center rounded-full bg-black/30 text-foreground backdrop-blur-md transition-colors duration-200 ease-soft hover:bg-black/45"
+            className="tap-44 round-btn bg-white/[0.06] text-foreground transition-colors duration-200 ease-soft hover:bg-white/10"
           >
-            <ArrowLeft className="size-5" strokeWidth={2} />
+            <ArrowLeft className="size-5 rtl:rotate-180" strokeWidth={2} />
           </button>
         ) : (
-          <span />
+          <span className="w-10" />
         )}
-        {isOwn && gear}
+        <span className="min-w-0 flex-1" />
+        {isOwn ? gear : <ProfileMenu person={menuPerson} isOwn={isOwn} />}
       </div>
 
-      <div className="flex items-center gap-4 md:gap-5">
+      {/* Phones: the ringed picture with name, handle and counts beside it,
+          the same shape as the wide layout below, just smaller — rather
+          than counts above and name below, which left the space beside the
+          name empty. */}
+      {!wide && (
+      <div className="flex items-center gap-4 md:hidden">
+        <Avatar url={profile.avatarUrl} name={name} />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h1 dir="auto" className="truncate font-heading text-[20px] font-bold leading-tight">
+            {name}
+          </h1>
+          {profile.username && <p className="truncate text-[13px] text-muted-foreground">@{profile.username}</p>}
+          <FollowCounts
+            reviews={showReviewCount ? profile.reviewCount : undefined}
+            followers={profile.followerCount}
+            following={profile.followingCount}
+            onOpenList={onOpenList}
+          />
+        </div>
+      </div>
+      )}
+
+      {wide && (
+      <div className="hidden items-center gap-4 md:flex md:gap-5">
         <Avatar url={profile.avatarUrl} name={name} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex items-center gap-3">
@@ -136,6 +165,7 @@ export function ProfileHero({
           />
         </div>
       </div>
+      )}
 
       {!isOwn && (
         <MuteBanner personId={profile.id} handle={profile.username ? `@${profile.username}` : name} />
@@ -153,7 +183,7 @@ export function ProfileHero({
         <ul aria-label="Music tags" className="flex flex-wrap gap-2">
           {profile.favoriteGenres.map((t) => (
             <li key={t}>
-              <span className="inline-flex min-h-8 items-center rounded-chip bg-primary/20 px-3.5 text-button text-accent">
+              <span className="inline-flex h-7 items-center rounded-chip border border-[#a78bfa]/45 bg-primary/10 px-3 text-[12.5px] font-semibold text-[#e4dbff] md:h-8 md:px-3.5 md:text-button">
                 {tagLabel(t)}
               </span>
             </li>
@@ -175,7 +205,7 @@ export function ProfileHero({
       <ListensTo artists={artists} total={profile.artistCount} onOpen={() => onOpenList('artists')} />
 
       {/* Phones: actions at the end of the header. */}
-      <div className="flex items-center gap-2 md:hidden">{actions}</div>
+      <div className="flex items-center gap-2 md:hidden">{phoneActions}</div>
     </header>
   )
 }
@@ -184,7 +214,7 @@ export function ProfileHero({
 function Avatar({ url, name }: { url: string | null; name: string }) {
   return (
     <span
-      className="shrink-0 rounded-full p-[3px] size-[72px] md:size-24"
+      className="shrink-0 rounded-full p-[3px] size-[82px] md:size-24"
       style={{ background: 'var(--profile-ring)' }}
     >
       {url ? (
