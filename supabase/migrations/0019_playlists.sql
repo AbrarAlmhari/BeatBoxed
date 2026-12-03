@@ -1,5 +1,5 @@
 -- Playlists were created back in 0001-era setup and already carry the columns
--- docs/data-model.md describes, plus working owner-only RLS. This migration
+-- the data model needs, plus working owner-only RLS. This migration
 -- only closes the gaps found by probing the live tables:
 --
 --   1. playlists has no updated_at.

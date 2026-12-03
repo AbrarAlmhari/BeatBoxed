@@ -10,8 +10,7 @@ import { markTour } from '@/lib/onboarding'
 import { logWarn } from '@/lib/log'
 
 /**
- * The Beatie tour on Home (docs/mockups/onboarding, "Tour 1 6" to "Tour 6
- * 6"): the page dims, one real thing at a time is outlined, and Beatie's
+ * The Beatie tour on Home: the page dims, one real thing at a time is outlined, and Beatie's
  * bubble points at it.
  *
  * Each step finds its target by a data-tour attribute on the real element

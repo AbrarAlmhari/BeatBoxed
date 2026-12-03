@@ -2,8 +2,8 @@ import { callerOf, notLoggedIn } from '../_shared/auth.ts'
 import { corsHeaders, json, serverError } from '../_shared/cors.ts'
 
 /**
- * Proxies lrclib.net so the browser never hits it directly (CORS), per
- * docs/api-integrations.md. No API key required. Returns plain and synced
+ * Proxies lrclib.net so the browser never hits it directly (CORS). No API
+ * key required. Returns plain and synced
  * lyrics when lrclib has them. Logged-in users only; beatie passes its user's
  * token along when it asks for a song's lyrics.
  */

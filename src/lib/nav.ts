@@ -8,7 +8,7 @@ export type NavItem = {
 }
 
 // Single source of truth for both the bottom tab bar and the sidebar.
-// Per design-system.md: no search icon here — search lives inside Explore.
+// No search icon here — search lives inside Explore.
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', to: '/', icon: Home },
   { label: 'Explore', to: '/explore', icon: Compass },

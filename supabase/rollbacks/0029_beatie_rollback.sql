@@ -4,7 +4,7 @@
 -- the beatie Edge Function (it reads and writes these tables).
 --
 -- Lost: every cached Beatie answer and the usage counts. Nothing else
--- depends on them; Beatie would simply call Gemini again on the next request.
+-- depends on them; Beatie would simply call the AI model again on the next request.
 --
 -- All or nothing, like 0029.
 begin;

@@ -3,10 +3,10 @@
 
 /* ---------------------------------------------------------------------------
    Beatboxed design tokens — Tailwind v4 CSS-first theme.
-   Values are transcribed verbatim from docs/design-system.md. If that doc
-   changes, change it here; nothing else in the app should hardcode a hex.
+   Change colours, type and spacing here; nothing else in the app should
+   hardcode a hex.
 
-   design-system.md token  ->  utility class
+   Token                   ->  utility class
    Background              ->  bg-background
    Surface                 ->  bg-surface
    Surface 2               ->  bg-surface-2
@@ -70,7 +70,7 @@
   --font-heading: 'Sora', 'IBM Plex Sans Arabic', 'Sora Fallback', ui-sans-serif,
     system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Type scale — role-named, per the design-system.md typography table. */
+  /* Type scale — role-named. */
   --text-page-title: 1.625rem; /* 26px */
   --text-page-title--line-height: 1.15;
   --text-page-title--letter-spacing: -0.01em;

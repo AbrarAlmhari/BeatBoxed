@@ -90,7 +90,7 @@ export async function getProfileReviews(
 /**
  * How many of someone's reviews have written text. Counted through RLS, so
  * it's only meaningful when the viewer can see the reviews; a locked private
- * profile doesn't show this number (see TASKS.md).
+ * profile doesn't show this number.
  */
 export async function getWrittenReviewCount(userId: string): Promise<number> {
   const { count, error } = await applyFilter(

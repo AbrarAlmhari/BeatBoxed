@@ -22,7 +22,7 @@ const fieldClass =
   'min-h-[46px] w-full rounded-tile border border-line-strong bg-surface px-4 py-2.5 text-body text-foreground transition-colors duration-200 ease-soft placeholder:text-muted-foreground/70 hover:border-white/20 focus:border-[#a78bfa] focus:outline-none focus:ring-2 focus:ring-primary/25 disabled:opacity-60'
 
 /**
- * Edit profile (docs/mockups/onboarding): Cancel · Edit profile · Save at
+ * Edit profile: Cancel · Edit profile · Save at
  * the top, then photo, display name (required), username, bio, and "My
  * music tags": tap one of yours to remove it, tap "+ …" to add (up to 8).
  *

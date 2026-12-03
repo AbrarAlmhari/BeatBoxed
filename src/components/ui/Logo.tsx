@@ -8,8 +8,8 @@ import { cn } from '@/lib/cn'
  * are absolute pixels, so they have to scale with how big the mark renders or
  * a large-logo tuning turns to mush at icon size.
  *
- * Inner layers use Primary, the outer falloff Accent (theme tokens), per
- * docs/design-system.md. Opacities stay in the 0.15–0.35 band the doc allows.
+ * Inner layers use Primary, the outer falloff Accent (theme tokens).
+ * Opacities stay in the 0.15–0.35 band.
  */
 const primary = (pct: number) => `color-mix(in srgb, var(--color-primary) ${pct}%, transparent)`
 const accent = (pct: number) => `color-mix(in srgb, var(--color-accent) ${pct}%, transparent)`

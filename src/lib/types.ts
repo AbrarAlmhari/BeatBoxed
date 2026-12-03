@@ -1,6 +1,6 @@
 /**
- * Row shapes mirroring the tables in docs/data-model.md. Field names match the
- * schema exactly — if the team changes a column, change it here, not per-slice.
+ * Row shapes mirroring the database tables (supabase/migrations). Field names
+ * match the schema exactly; if a column changes, change it here.
  */
 
 export type Artist = {

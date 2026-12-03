@@ -22,7 +22,7 @@ type Kind = 'songs' | 'reviews' | 'playlists'
 /**
  * Songs, reviews and playlists this person liked. The page shows this tab only when
  * the rest of the profile is visible; the likes tables themselves are still
- * readable to anyone at the database level (TASKS.md).
+ * readable to anyone at the database level.
  */
 export function ProfileLikesTab({
   userId,

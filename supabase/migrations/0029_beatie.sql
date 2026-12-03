@@ -2,11 +2,11 @@
 --
 -- Song explanations, line explanations and translations are the same for
 -- every user who asks in the same language, so they're stored once and
--- served from here; only a cache miss calls Gemini. Chat answers depend on
+-- served from here; only a cache miss calls the AI model. Chat answers depend on
 -- the conversation and are never stored.
 --
--- Two daily limits protect the Gemini free tier: 30 requests per user, and
--- 150 Gemini calls for the whole app. Both are taken by one function,
+-- Two daily limits protect the AI free tier: 30 requests per user, and
+-- 150 AI calls for the whole app. Both are taken by one function,
 -- beatie_take_quota(), in single statements that lock the counter row, so
 -- rapid or parallel requests can't slip past either limit. Cache hits count
 -- against neither. Days roll over at midnight UTC.
@@ -74,7 +74,7 @@ create policy "Users see their own Beatie usage"
 revoke all on table public.beatie_usage from anon;
 revoke insert, update, delete on table public.beatie_usage from authenticated;
 
--- The whole app's Gemini calls per day. No client access of any kind.
+-- The whole app's AI calls per day. No client access of any kind.
 create table if not exists public.beatie_global_usage (
   day   date primary key,
   count int  not null default 0 check (count >= 0)
@@ -88,7 +88,7 @@ revoke all on table public.beatie_global_usage from anon, authenticated;
 --
 -- Returns 'ok', 'user_limit' or 'global_limit'. With p_user null it takes
 -- from the global cap only: that's the safety-check and translation retries,
--- which are real Gemini calls but not a new request from the user.
+-- which are real AI calls but not a new request from the user.
 --
 -- Each upsert either adds one or, when the row is already at its limit,
 -- matches nothing (the WHERE on DO UPDATE), and it holds the row lock while

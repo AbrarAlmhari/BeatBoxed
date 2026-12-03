@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn'
 
 /**
  * Nothing to show: Beatie, a line of text and at most one action. Stickers
- * are 96px, as src/assets/beatie/README.md allows for empty states; plain
+ * are 96px; plain
  * faces 64px. `compact` is for small spaces (a rail, a sheet): less padding.
  *
  * The one action uses emptyActionClass (primary), or pass any element.
