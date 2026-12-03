@@ -12,8 +12,8 @@ import sleepyStickerSrc from '@/assets/beatie/svg/beatie-sleepy-sticker.svg'
 import { cn } from '@/lib/cn'
 
 /**
- * Beatie's face, from the character pack in src/assets/beatie/ (see its
- * README). The SVGs are used as image files, never inlined: each one uses
+ * Beatie's face, from the character pack in src/assets/beatie/svg/. The
+ * SVGs are used as image files, never inlined: each one uses
  * the same internal gradient names, so inline copies on one page would
  * clash. They're never recoloured or redrawn.
  *

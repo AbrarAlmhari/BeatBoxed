@@ -25,8 +25,7 @@ import type { SongCardModel } from '@/lib/types'
 import { logWarn } from '@/lib/log'
 
 /**
- * /welcome: first-time setup, seven steps then "All set", as in
- * docs/mockups/onboarding. Only for accounts that haven't finished it; the
+ * /welcome: first-time setup, seven steps then "All set". Only for accounts that haven't finished it; the
  * step is saved as they go, so closing the app resumes where they were.
  *
  * It sits outside the app's shell (no navigation), so it brings its own

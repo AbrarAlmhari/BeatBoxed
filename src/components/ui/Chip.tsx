@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn'
 /**
  * Toggle chip, for filters within one list. Active = white text on a
  * low-opacity purple field with a purple border; inactive = muted text on the
- * surface colour, per docs/design-system.md. To switch between views, use
+ * surface colour. To switch between views, use
  * Tabs instead.
  */
 export function Chip({

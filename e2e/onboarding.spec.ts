@@ -2,7 +2,7 @@ import { test, expect, type Page } from './fixtures'
 import { adminFetch, createNewUser, createTestUser, deleteTestUsers, login } from './helpers'
 
 /**
- * Onboarding (docs/mockups/onboarding): new accounts go through /welcome,
+ * Onboarding: new accounts go through /welcome,
  * music tags are the user's own, the Beatie tour, and the one-time card for
  * existing users. Sign-up and the email confirmation screens are checked
  * with the auth calls stubbed, so no real email is sent.

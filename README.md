@@ -44,7 +44,6 @@ supabase/
                 _shared/config.ts holds their limits, timeouts and default models
 e2e/            Playwright tests; fixtures.ts mocks Spotify for every test
 scripts/        one-off data scripts (catalog seed, popularity and genre backfills)
-docs/           design system, data model, API notes, feature map, mockups
 public/         static files served as-is (team photos)
 ```
 
@@ -134,16 +133,6 @@ These make no real network calls, need no keys, and download Deno through npx on
 
 Colours, type and spacing live in `src/styles/index.css` under `@theme` (Tailwind v4 is CSS-first, so there is no `tailwind.config.js`). Change them there, nowhere else.
 
-## Docs
+## Credits
 
-- `docs/design-system.md` — colours, typography, spacing, component rules
-- `docs/feature-map.md` — every feature and how it behaves
-- `docs/data-model.md` — the database tables and the decisions behind them
-- `docs/api-integrations.md` — Spotify, Groq, lrclib and email setup notes
-- `docs/team-workstreams.md` — who built what
-- `docs/roadmap.md` — the original plan and dates
-- `TASKS.md` — the project checklist
-
-## Team
-
-Abrar · Ghadah · Saja · Retaj · Fatimah · Aseel Attif · Aseel Ehab — see `docs/team-workstreams.md` for who built what.
+Abrar · Ghadah · Saja · Retaj · Fatimah · Aseel Attif · Aseel Ehab

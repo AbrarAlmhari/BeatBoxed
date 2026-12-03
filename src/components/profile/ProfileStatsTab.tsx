@@ -26,7 +26,7 @@ import { logError } from '@/lib/log'
 type Loaded = { status: 'ready'; stats: UserStats } | { status: 'hidden' } | { status: 'error' }
 
 /**
- * The profile's Stats tab, after docs/mockups/beatboxed-stats-mockup.html:
+ * The profile's Stats tab:
  * the time range, Beatie's take, headline tiles, the ratings spread, ratings
  * by decade, top genres, most rated artists, and Share.
  *

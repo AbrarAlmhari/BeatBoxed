@@ -2,7 +2,7 @@
 --
 -- The table already existed with user_id / friend_id / status but no
 -- created_at, no uniqueness, no self-request guard, and — importantly — it was
--- readable by anyone. docs/data-model.md calls this a social graph; unlike
+-- readable by anyone. This is a social graph; unlike
 -- follows it should be private to the two people involved.
 
 alter table public.friendships

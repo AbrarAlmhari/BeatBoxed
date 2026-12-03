@@ -20,7 +20,7 @@ create unique index if not exists songs_spotify_id_key
 -- ---------------------------------------------------------------------------
 -- 1b. When each row entered our cache
 --
--- docs/data-model.md gives the catalog tables no timestamp, so there is no way
+-- The catalog tables have no timestamp, so there is no way
 -- to ask "what did we cache most recently" — which Home's Trending rail needs
 -- as its fallback before any reviews exist. Additive and nullable, so it can't
 -- break another slice's queries.

@@ -8,7 +8,7 @@ import { fetchDeezerRanks } from '../_shared/deezer.ts'
 import { readSpotifyFailure, SpotifyRefused, spotifyFailureBody } from '../_shared/spotifyFailure.ts'
 
 /**
- * Cache-on-first-lookup, per docs/api-integrations.md — search Spotify, upsert
+ * Cache-on-first-lookup: search Spotify, upsert
  * the hits into our own artists/albums/songs tables matched on spotify_id, and
  * return OUR row shape so the frontend never sees Spotify's payload.
  *

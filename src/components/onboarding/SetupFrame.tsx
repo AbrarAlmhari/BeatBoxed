@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn'
 import { SETUP_STEPS } from '@/lib/onboarding'
 
 /**
- * The frame every setup step shares (docs/mockups/onboarding): the step
+ * The frame every setup step shares: the step
  * count, Back, "Required" or Skip, the 7-part progress bar, then the step,
  * then the main button pinned at the bottom. A centred column on desktop.
  */
