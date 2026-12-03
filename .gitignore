@@ -1,9 +1,17 @@
 node_modules/
 dist/
+.env
+.env.*
+!.env.example
 .env.local
 .env*.local
 .DS_Store
 *.log
+*.zip
+coverage/
+
+# Local-only test scripts and screenshots
+e2e-local/
 
 # Supabase CLI local state
 supabase/.temp/

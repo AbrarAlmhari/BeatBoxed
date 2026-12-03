@@ -58,8 +58,8 @@ import {
  *
  * Replies are always 200 with { ok: true, ... } or { ok: false, code }, so
  * the app can show a friendly message for each code and never a raw error:
- *   limit    this user's 30 requests for today are used up
- *   global   the whole app's 150 AI calls for today are used up
+ *   limit    this user's requests for today (BEATIE_USER_DAILY_LIMIT) are used up
+ *   global   the whole app's AI calls for today (BEATIE_GLOBAL_DAILY_LIMIT) are used up
  *   daily    Groq's own daily limit is used up on both models
  *   busy     the AI service is down, overloaded, rate limiting or too slow
  *   pending  still being written in the background; ask again shortly
