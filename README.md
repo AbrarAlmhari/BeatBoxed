@@ -146,4 +146,4 @@ Colours, type and spacing live in `src/styles/index.css` under `@theme` (Tailwin
 
 ## Team
 
-Abrar · Ghadah · Saja · Retaj · Fatimah · Aseel (blue) · Aseel (red) — see `docs/team-workstreams.md` for who built what.
+Abrar · Ghadah · Saja · Retaj · Fatimah · Aseel Attif · Aseel Ehab — see `docs/team-workstreams.md` for who built what.

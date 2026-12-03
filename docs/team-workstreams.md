@@ -9,8 +9,8 @@ Build-phase ownership follows each person's design-phase pages where possible â€
 | Saja | Settings, Explore/Search | Search (song/artist/lyrics filters) + settings/preferences |
 | Retaj | Song page, Chatbot page | Song detail page + Beatie chatbot integration (Gemini + lrclib) |
 | Fatimah | Play page, Homepage | Now Playing UI + Home feed |
-| Aseel (blue) | Profile page, Friends list | Profiles + social graph (follows/friends, stretch) |
-| Aseel (red) | Login page, Review page | Auth (Supabase Auth) + rating/review system |
+| Aseel Attif | Profile page, Friends list | Profiles + social graph (follows/friends, stretch) |
+| Aseel Ehab | Login page, Review page | Auth (Supabase Auth) + rating/review system |
 | Lead | â€” | Supabase schema, API contracts between slices, integration, deploy pipeline, unblocking |
 
 ## Working agreements
