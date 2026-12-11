@@ -40,6 +40,7 @@ export function ReviewConversation({
   highlightCommentId = null,
   replyToCommentId = null,
   leading,
+  onLikeChange,
 }: {
   review: ReviewWithAuthor
   /** Shown first in the action row (the review's stars). */
@@ -51,6 +52,11 @@ export function ReviewConversation({
   highlightCommentId?: string | null
   /** From a notification's Reply button: the box is ready, replying to this. */
   replyToCommentId?: string | null
+  /**
+   * On a like or unlike (and again if saving it fails), so a list kept in
+   * memory (Home) stays right.
+   */
+  onLikeChange?: (liked: boolean, likeCount: number) => void
 }) {
   const { user } = useAuth()
   const me = useMe(user?.id)
@@ -87,8 +93,12 @@ export function ReviewConversation({
   async function toggleLike() {
     if (!user) return
     const next = !liked
+    const before = likeCount
     setLiked(next)
     setLikeCount((c) => c + (next ? 1 : -1))
+    // Straight away, like the button: the person may leave the page before
+    // the save comes back.
+    onLikeChange?.(next, before + (next ? 1 : -1))
     try {
       await setReviewLike(review.id, user.id, next)
       refresh()
@@ -96,6 +106,7 @@ export function ReviewConversation({
       logError('comments', 'like failed', { error: err })
       setLiked(!next)
       setLikeCount((c) => c + (next ? -1 : 1))
+      onLikeChange?.(!next, before)
     }
   }
 

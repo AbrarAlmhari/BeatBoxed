@@ -24,6 +24,7 @@ import type {
 import { RAIL_SIZE, RAIL_LIST_POOL as LIST_POOL, RAIL_PAGE_SIZE, SPOTIFY_TOPUP_THRESHOLD as REMOTE_TOPUP_THRESHOLD, SPOTIFY_TOPUP_TIMEOUT_MS, AVATAR_MAX_BYTES, AVATAR_TYPES } from './config'
 export { RAIL_SIZE, RAIL_PAGE_SIZE, AVATAR_MAX_BYTES, AVATAR_TYPES }
 import { logError, logWarn } from './log'
+import { clearFeedCache } from './feedCache'
 
 /**
  * Every read the Home and Explore screens make. Replaces the old mockData.ts —
@@ -1062,6 +1063,7 @@ export async function upsertReview(args: {
     .select(REVIEW_SELECT)
     .single()
   if (error) throw error
+  clearFeedCache()
 
   // A freshly written review can't already be liked by its author.
   return toReviewModel(data as unknown as ReviewRow, false)
@@ -1075,6 +1077,7 @@ export async function deleteReview(songId: string, userId: string) {
     .eq('song_id', songId)
     .eq('user_id', userId)
   if (error) throw error
+  clearFeedCache()
 }
 
 
