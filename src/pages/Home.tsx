@@ -33,6 +33,7 @@ import {
 } from '@/lib/feed'
 import { cn } from '@/lib/cn'
 import { markReviewsSeen } from '@/lib/seenReviews'
+import { readFeedCache, saveFeedAnchor, saveFeedCache, updateCachedReview, type CachedTab } from '@/lib/feedCache'
 import { logError } from '@/lib/log'
 
 /**
@@ -52,6 +53,8 @@ type TabState = {
   status: 'idle' | 'loading' | 'ready' | 'error'
   loadingMore: boolean
   moreError: boolean
+  /** When the first page loaded, for the in-memory cache (feedCache.ts). */
+  loadedAt: number | null
 }
 
 const EMPTY: TabState = {
@@ -60,6 +63,13 @@ const EMPTY: TabState = {
   status: 'idle',
   loadingMore: false,
   moreError: false,
+  loadedAt: null,
+}
+
+/** A tab kept from the last visit, or a fresh one. */
+function fromCache(cached: CachedTab | undefined): TabState {
+  if (!cached) return EMPTY
+  return { ...EMPTY, items: cached.items, next: cached.next, status: 'ready', loadedAt: cached.loadedAt }
 }
 
 const TABS: { id: FeedTab; label: string }[] = [
@@ -98,16 +108,19 @@ export default function Home() {
     navigate(location.pathname + location.search, { replace: true, state: null })
   }, [location, navigate, toast])
 
-  const [tabs, setTabs] = useState<Record<FeedTab, TabState>>({
-    'for-you': EMPTY,
-    following: EMPTY,
-  })
+  // Coming back to Home within a few minutes shows the same posts at the same
+  // place, from memory, instead of loading again (feedCache.ts).
+  const [cache] = useState(() => (user ? readFeedCache(user.id) : null))
+  const [tabs, setTabs] = useState<Record<FeedTab, TabState>>(() => ({
+    'for-you': fromCache(cache?.tabs['for-you']),
+    following: fromCache(cache?.tabs.following),
+  }))
   /**
    * Reviews posted from here this visit, shown at the top of both tabs right
    * away rather than waiting for a refetch to place them. For You never lists
    * your own reviews, so after a reload yours stays on Following only.
    */
-  const [pinned, setPinned] = useState<FeedReview[]>([])
+  const [pinned, setPinned] = useState<FeedReview[]>(() => cache?.pinned ?? [])
   const [highlightId, setHighlightId] = useState<string | null>(null)
   const create = useCreate()
   const wide = useWideLayout()
@@ -216,7 +229,7 @@ export default function Home() {
       patch(t, { ...EMPTY, status: 'loading' })
       try {
         const page = await getFeedPage(t, user.id, null)
-        patch(t, { items: page.items, next: page.next, status: 'ready' })
+        patch(t, { items: page.items, next: page.next, status: 'ready', loadedAt: Date.now() })
       } catch (err) {
         logError('home', `${t} feed failed`, { error: err })
         patch(t, { status: 'error' })
@@ -272,6 +285,81 @@ export default function Home() {
     io.observe(el)
     return () => io.disconnect()
   }, [current.next, current.moreError, loadMore])
+
+  // Kept in memory as it changes, so leaving Home keeps what's loaded. Only
+  // tabs that finished loading; one still loading starts over next time.
+  useEffect(() => {
+    if (!user) return
+    const keep: Partial<Record<FeedTab, CachedTab>> = {}
+    for (const t of TABS) {
+      const s = tabs[t.id]
+      if (s.status === 'ready' && s.loadedAt) keep[t.id] = { items: s.items, next: s.next, loadedAt: s.loadedAt }
+    }
+    saveFeedCache(user.id, keep, pinned)
+  }, [user, tabs, pinned])
+
+  // The reader's place: the first post at the top of the screen, under the
+  // tab row, and how far down it sits. Kept by post rather than by pixels,
+  // because the song of the week above the feed loads again on the way back.
+  useEffect(() => {
+    if (!user) return
+    let frame = 0
+    const note = () => {
+      frame = 0
+      if (window.scrollY <= 0) {
+        saveFeedAnchor(user.id, null)
+        return
+      }
+      const barBottom = row.current?.getBoundingClientRect().bottom ?? 0
+      for (const el of document.querySelectorAll<HTMLElement>('[data-feed-review]')) {
+        const rect = el.getBoundingClientRect()
+        if (rect.bottom > barBottom && el.dataset.feedReview) {
+          saveFeedAnchor(user.id, { tab, reviewId: el.dataset.feedReview, top: rect.top })
+          return
+        }
+      }
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(note)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
+  }, [user, tab])
+
+  // Back at that place on return. Waits for the song of the week (it changes
+  // the height above the feed), at most 1.5 s, then two frames so the page
+  // has laid out and the shell's scroll-to-top on arrival has run.
+  const restoreAnchor = useRef(cache?.anchor && cache.tabs[cache.anchor.tab] ? cache.anchor : null)
+  const [waitedForWeek, setWaitedForWeek] = useState(false)
+  useEffect(() => {
+    if (!restoreAnchor.current) return
+    const timer = window.setTimeout(() => setWaitedForWeek(true), 1500)
+    return () => window.clearTimeout(timer)
+  }, [])
+  useEffect(() => {
+    const anchor = restoreAnchor.current
+    if (!anchor) return
+    if (anchor.tab !== tab) {
+      restoreAnchor.current = null
+      return
+    }
+    if (sotw.week === undefined && !waitedForWeek) return
+    let second = 0
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => {
+        restoreAnchor.current = null
+        const el = document.querySelector<HTMLElement>(`[data-feed-review="${CSS.escape(anchor.reviewId)}"]`)
+        if (el) window.scrollBy(0, el.getBoundingClientRect().top - anchor.top)
+      })
+    })
+    return () => {
+      cancelAnimationFrame(first)
+      cancelAnimationFrame(second)
+    }
+  }, [tab, sotw.week, waitedForWeek])
 
   // For You: cards scrolled up past the top of the screen are noted (on this
   // device only) so the next visit sinks them a little. One observer for the
@@ -359,6 +447,19 @@ export default function Home() {
     setTabs((prev) => ({
       'for-you': { ...prev['for-you'], items: drop(prev['for-you'].items) },
       following: { ...prev.following, items: drop(prev.following.items) },
+    }))
+  }
+
+  // The card shows its own like straight away; this keeps the list in memory
+  // in step, so the like is still there after leaving Home and coming back.
+  function handleLikeChange(review: FeedReview, liked: boolean, likeCount: number) {
+    updateCachedReview(review.id, { likedByMe: liked, likeCount })
+    const set = (list: FeedReview[]) =>
+      list.map((r) => (r.id === review.id ? { ...r, likedByMe: liked, likeCount } : r))
+    setPinned(set)
+    setTabs((prev) => ({
+      'for-you': { ...prev['for-you'], items: set(prev['for-you'].items) },
+      following: { ...prev.following, items: set(prev.following.items) },
     }))
   }
 
@@ -484,7 +585,12 @@ export default function Home() {
                   data-feed-index={i}
                   data-feed-review={r.id}
                 >
-                  <FeedCard review={r} highlight={r.id === highlightId} onDeleted={handleDeleted} />
+                  <FeedCard
+                    review={r}
+                    highlight={r.id === highlightId}
+                    onDeleted={handleDeleted}
+                    onLikeChange={handleLikeChange}
+                  />
                 </div>
               ))}
             </div>

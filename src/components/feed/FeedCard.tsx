@@ -40,11 +40,14 @@ export function FeedCard({
   onDeleted,
   variant = 'feed',
   hideIfMuted = true,
+  onLikeChange,
 }: {
   review: FeedReview
   /** Just posted: outline it briefly so the eye finds it. */
   highlight?: boolean
   onDeleted: (review: FeedReview) => void
+  /** On a like or unlike, and again if saving it fails (Home keeps its list in memory). */
+  onLikeChange?: (review: FeedReview, liked: boolean, likeCount: number) => void
   /**
    * profile: the same header as the feed (picture, name, handle, stars);
    * the body is clamped to four lines with "Read more", and the text opens
@@ -189,6 +192,7 @@ export function FeedCard({
         <ReviewConversation
           review={review}
           song={{ id: song.id, title: song.title, artistName: song.artistName, coverUrl: song.coverUrl }}
+          onLikeChange={onLikeChange && ((liked, count) => onLikeChange(review, liked, count))}
         />
       </div>
     </article>

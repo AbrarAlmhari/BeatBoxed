@@ -66,6 +66,12 @@ export const COVER_QUALITY = 0.85
 
 /** About a screenful at a time. */
 export const FEED_PAGE_SIZE = 20
+/**
+ * How long Home keeps a tab's loaded posts and the reader's place after they
+ * leave Home, counted from when the tab's first page loaded. A page reload
+ * (or a phone's pull to refresh) always starts fresh.
+ */
+export const FEED_CACHE_MS = 3 * 60 * 1000
 export const PROFILE_PAGE_SIZE = 20
 /** Followers, following, artists, reviews and playlists lists on a profile. */
 export const PROFILE_LIST_PAGE_SIZE = 30

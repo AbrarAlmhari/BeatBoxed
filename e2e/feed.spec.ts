@@ -376,6 +376,56 @@ test.describe('review feed', () => {
     expect(new Set(ids).size).toBe(25)
   })
 
+  test('coming back to Home shows the same posts at the same place from memory; a reload loads fresh', async ({
+    page,
+  }) => {
+    const writer = await createTestUser('ff-kept-author')
+    const viewer = await createTestUser('ff-kept-viewer')
+    for (let i = 0; i < 12; i++) {
+      await createReview(writer.id, songs[5 + i].id, 4, longText(`Kept ${i}`))
+    }
+    await makeFollow(viewer.id, writer.id)
+
+    await login(page, viewer.email)
+    await page.goto('/?tab=following')
+    await feedSettled(page)
+    await expect(cards(page)).toHaveCount(12)
+
+    // A few posts down, and a like on the post at the top of the screen.
+    const target = cards(page).nth(5)
+    const targetId = await target.getAttribute('data-review-id')
+    await target.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 200))
+    await target.getByRole('button', { name: 'Like this review' }).click()
+    await expect(target.getByRole('button', { name: 'Unlike this review' })).toHaveAttribute('aria-pressed', 'true')
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+    const topBefore = await target.evaluate((el) => el.getBoundingClientRect().top)
+
+    // From here on, no feed request should go out until the reload.
+    let feedRequests = 0
+    page.on('request', (r) => {
+      if (/\/rpc\/feed_(following|for_you_mixed)/.test(r.url())) feedRequests += 1
+    })
+
+    // Away inside the app, then Back: the same posts, the same place, the like kept.
+    await page.locator('a[href="/explore"]:visible').first().click()
+    await expect(page).toHaveURL(/\/explore/)
+    await page.goBack()
+    await expect(page).toHaveURL(/tab=following/)
+    await expect(cards(page)).toHaveCount(12)
+    const back = page.locator(`article[data-review-id="${targetId}"]`)
+    await expect
+      .poll(async () => Math.abs((await back.evaluate((el) => el.getBoundingClientRect().top)) - topBefore))
+      .toBeLessThan(4)
+    await expect(back.getByRole('button', { name: 'Unlike this review' })).toHaveAttribute('aria-pressed', 'true')
+    expect(feedRequests).toBe(0)
+
+    // A reload starts fresh, at the top.
+    await page.reload()
+    await feedSettled(page)
+    expect(feedRequests).toBeGreaterThan(0)
+    await expect(cards(page)).toHaveCount(12)
+  })
+
   test('an empty Following tab suggests people to follow', async ({ page }) => {
     const loner = await createTestUser('ff-loner')
     // The author has feed-length reviews from the earlier tests and is public.
