@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Loader2, MoreHorizontal, Pause, Play } from 'lucide-react'
 import { StarRating } from '@/components/ui/StarRating'
@@ -15,7 +15,11 @@ import { REPORT_REASONS, reportReview, type FeedReview } from '@/lib/feed'
 import { cardGlowStyle, useCoverColors } from '@/lib/coverColors'
 import { useMutedIds } from '@/lib/mutes'
 import { cn } from '@/lib/cn'
+import { copyLink } from '@/lib/copyLink'
 import { logError } from '@/lib/log'
+
+// Drawing the picture is its own download, fetched when someone shares.
+const ShareReview = lazy(() => import('@/components/share/ShareReview').then((m) => ({ default: m.ShareReview })))
 
 /** "just now", "5m", "3h", "2d", then a date. */
 export function timeAgo(iso: string, now = Date.now()) {
@@ -335,6 +339,7 @@ function ReviewMenu({
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [reporting, setReporting] = useState(false)
   const [muting, setMuting] = useState<MuteTarget | null>(null)
+  const [sharing, setSharing] = useState(false)
   const [pending, setPending] = useState(false)
   const authorName = review.author?.displayName || review.author?.username || 'Someone'
   const authorHandle = review.author?.username ? `@${review.author.username}` : authorName
@@ -394,16 +399,42 @@ function ReviewMenu({
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmingDelete(true)}
-              className={cn(item, 'text-danger hover:bg-danger/10')}
-            >
-              Delete
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  close()
+                  setSharing(true)
+                }}
+                className={item}
+              >
+                Share as a picture
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmingDelete(true)}
+                className={cn(item, 'text-danger hover:bg-danger/10')}
+              >
+                Delete
+              </button>
+            </>
           )
         ) : (
           <>
+            {/* A link only: it opens for people who may see the review, where
+                a picture of a private account's review would go anywhere. */}
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                void copyLink(`/song/${review.song.id}?review=${review.id}`).then((ok) =>
+                  toast.show({ message: ok ? 'Review link copied' : "Couldn't copy the link" })
+                )
+              }}
+              className={item}
+            >
+              Copy link
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -433,6 +464,25 @@ function ReviewMenu({
         )}
       </Sheet>
       <MuteConfirm target={muting} onClose={() => setMuting(null)} onMuted={onMuted} />
+      {sharing && (
+        <Suspense fallback={null}>
+        <ShareReview
+          open
+          onClose={() => setSharing(false)}
+          review={{
+            id: review.id,
+            songId: review.song.id,
+            title: review.song.title,
+            artistName: review.song.artistName,
+            coverUrl: review.song.coverUrl,
+            rating: review.rating,
+            headline: review.title,
+            body: review.body,
+            handle: authorHandle,
+          }}
+        />
+        </Suspense>
+      )}
 
       {user && !isOwn && (
         <ReportDialog

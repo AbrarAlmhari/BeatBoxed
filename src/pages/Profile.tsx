@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import { ProfileEditor } from '@/components/profile/ProfileEditor'
+import { TasteMatch } from '@/components/profile/TasteMatch'
 import { ProfileHero } from '@/components/profile/ProfileHero'
 import { ProfileTabBar, PROFILE_TABS, PROFILE_TABS_ID, type ProfileTab } from '@/components/profile/ProfileTabBar'
 import { TabPanel } from '@/components/ui/Tabs'
@@ -231,6 +232,8 @@ export default function Profile() {
         onEdit={() => openEditor('top')}
         onEditTags={() => openEditor('tags')}
       />
+
+      {!isOwn && followKnown && !locked && <TasteMatch userId={profile.id} name={name} />}
 
       {locked ? (
         <Card padding="lg" className="flex flex-col items-center gap-4 text-center">

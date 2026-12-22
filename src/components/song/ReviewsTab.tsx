@@ -1,17 +1,18 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Loader2, PenLine, Trash2 } from 'lucide-react'
+import { Loader2, PenLine, Share2, Trash2 } from 'lucide-react'
 import { ReviewCard } from './ReviewCard'
 import { reviewListClass } from '@/components/feed/FeedCard'
+import { ShareReview } from '@/components/share/ShareReview'
 import { ReviewForm } from './ReviewForm'
 import { FormAlert } from '@/components/auth/FormAlert'
 import { useAuth } from '@/lib/auth'
 import { useProfile } from '@/hooks/useProfile'
-import { deleteReview, getSongReviews, upsertReview } from '@/lib/catalog'
+import { deleteReview, getMyReview, getSongReviews, upsertReview } from '@/lib/catalog'
 import type { ReviewWithAuthor } from '@/lib/types'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { SONG_REVIEWS_PAGE_SIZE as PAGE_SIZE } from '@/lib/config'
-import { logError } from '@/lib/log'
+import { logError, logWarn } from '@/lib/log'
 
 export function ReviewsTab({
   songId,
@@ -20,6 +21,7 @@ export function ReviewsTab({
   targetCommentId,
   replyToTarget = false,
   song,
+  version = 0,
 }: {
   songId: string
   /** Fires after any successful write so the header average can refresh. */
@@ -32,6 +34,8 @@ export function ReviewsTab({
   replyToTarget?: boolean
   /** For the cards' glow and the comments sheet's song row. */
   song?: { id: string; title: string; artistName: string; coverUrl: string | null }
+  /** Changes when your rating was changed elsewhere on the page. */
+  version?: number
 }) {
   const { user } = useAuth()
   const { displayName } = useProfile()
@@ -40,10 +44,13 @@ export function ReviewsTab({
 
   const [reviews, setReviews] = useState<ReviewWithAuthor[] | null>(null)
   const [total, setTotal] = useState(0)
+  /** Your review when it's further down than what's loaded. */
+  const [mine, setMine] = useState<ReviewWithAuthor | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -80,6 +87,31 @@ export function ReviewsTab({
     [songId, user?.id]
   )
 
+  // Your rating changed in the star card: read the list again, leaving an
+  // open form alone.
+  const loaded = useRef(0)
+  loaded.current = reviews?.length ?? 0
+  const seenVersion = useRef(version)
+  useEffect(() => {
+    if (seenVersion.current === version) return
+    seenVersion.current = version
+    refreshLoaded(loaded.current).catch((err) => logWarn('song', 'reviews refresh failed', { error: err }))
+  }, [version, refreshLoaded])
+
+  // On a song with many reviews, yours can be past the first page. Without
+  // it the page would offer to write a second one, replacing the first.
+  const listed = !user || reviews === null || reviews.some((r) => r.userId === user.id) || reviews.length >= total
+  useEffect(() => {
+    if (listed || !user) return setMine(null)
+    let cancelled = false
+    getMyReview(songId, user.id)
+      .then((r) => !cancelled && setMine(r))
+      .catch((err) => logWarn('song', 'own review failed', { error: err }))
+    return () => {
+      cancelled = true
+    }
+  }, [listed, songId, user, reviews])
+
   async function loadMore() {
     if (!reviews) return
     setLoadingMore(true)
@@ -101,7 +133,7 @@ export function ReviewsTab({
     }
   }
 
-  const myReview = user ? (reviews?.find((r) => r.userId === user.id) ?? null) : null
+  const myReview = user ? (reviews?.find((r) => r.userId === user.id) ?? mine) : null
   const others = reviews?.filter((r) => r.userId !== user?.id) ?? []
 
   function startWriting() {
@@ -174,6 +206,7 @@ export function ReviewsTab({
     const previous = reviews ?? []
     setConfirmingDelete(false)
     setDeleting(true)
+    setMine(null)
     setReviews(previous.filter((r) => r.userId !== user.id))
     setTotal((t) => Math.max(0, t - 1))
 
@@ -254,6 +287,16 @@ export function ReviewsTab({
                 <PenLine className="size-4" strokeWidth={1.75} />
                 Edit your review
               </button>
+              {song && (
+                <button
+                  type="button"
+                  onClick={() => setSharing(true)}
+                  className="flex min-h-11 items-center gap-2 rounded-button border border-line-strong bg-surface px-3.5 text-button text-muted-foreground transition-all duration-200 ease-soft hover:text-foreground active:scale-[0.98]"
+                >
+                  <Share2 className="size-4" strokeWidth={1.75} aria-hidden />
+                  Share
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setConfirmingDelete(true)}
@@ -279,6 +322,24 @@ export function ReviewsTab({
           <PenLine className="size-[18px] text-primary" strokeWidth={1.75} />
           Write a review
         </button>
+      )}
+
+      {song && myReview && (
+        <ShareReview
+          open={sharing}
+          onClose={() => setSharing(false)}
+          review={{
+            id: myReview.id,
+            songId,
+            title: song.title,
+            artistName: song.artistName,
+            coverUrl: song.coverUrl,
+            rating: myReview.rating,
+            headline: myReview.title,
+            body: myReview.body,
+            handle: myReview.author?.username ? `@${myReview.author.username}` : displayName,
+          }}
+        />
       )}
 
       {others.length === 0 && !myReview ? (

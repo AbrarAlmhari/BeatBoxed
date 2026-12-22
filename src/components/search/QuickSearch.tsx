@@ -219,6 +219,9 @@ function Panel({ inputRef, onClose }: { inputRef: React.RefObject<HTMLInputEleme
           </div>
         ))}
       </div>
+      <p className="hidden border-t border-line px-4 py-2.5 text-meta text-muted-foreground md:block">
+        Press <kbd className="font-sans text-foreground">?</kbd> on any page to see every shortcut.
+      </p>
     </>
   )
 }

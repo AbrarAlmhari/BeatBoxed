@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Lock, Share2, Star, X } from 'lucide-react'
+import { CalendarDays, ChevronRight, Lock, Share2, Star, X } from 'lucide-react'
 import { BeatieImage } from '@/components/beatie/BeatieImage'
-import { Card } from '@/components/ui/Card'
+import { Card, cardClass } from '@/components/ui/Card'
 import { EmptyState, emptyActionClass, emptySecondaryActionClass } from '@/components/ui/EmptyState'
 import { Modal } from '@/components/ui/Modal'
 import { SectionHeader } from '@/components/ui/SectionHeader'
@@ -83,6 +83,22 @@ export function ProfileStatsTab({
   return (
     <section aria-label="Music stats" className="grid grid-cols-1 gap-3.5 md:grid-cols-12 md:gap-4">
       <h2 className="sr-only">Stats</h2>
+      {isOwn && (
+        <Link
+          to="/recap"
+          className={cn(
+            cardClass({ padding: 'none', interactive: true }),
+            'flex min-h-14 items-center gap-3 px-4 py-3 md:order-last md:col-span-12'
+          )}
+        >
+          <CalendarDays className="size-5 shrink-0 text-accent" strokeWidth={1.75} aria-hidden />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-card-title">Your month in music</span>
+            <span className="text-secondary text-muted-foreground">Top songs from any month, ready to share</span>
+          </span>
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" aria-hidden />
+        </Link>
+      )}
       <RangeControl value={range} onChange={setRange} />
 
       {current?.status === 'error' ? (

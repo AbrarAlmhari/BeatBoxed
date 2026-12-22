@@ -9,6 +9,7 @@ import { BeatieImage } from '@/components/beatie/BeatieImage'
 import { HomeAside } from '@/components/home/HomeAside'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { PersonCard } from '@/components/people/PersonCard'
+import { RecapCard } from '@/components/home/RecapCard'
 import { WelcomeCard } from '@/components/onboarding/WelcomeCard'
 import { useOnboarding } from '@/lib/onboardingContext'
 import { Card, cardClass } from '@/components/ui/Card'
@@ -526,6 +527,7 @@ export default function Home() {
       {wide && <CheckinCard />}
 
       <WelcomeCard />
+      <RecapCard />
 
       {/* The way in to writing: looks like a field, opens the composer. */}
       <button
