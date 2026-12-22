@@ -24,15 +24,9 @@ test.describe('song search', () => {
     await page.goto('/explore')
     const box = page.getByRole('searchbox').first()
     await box.fill(query)
-    // The box is debounced, so wait for results to settle rather than
-    // reading whatever is on screen from the previous keystroke.
-    await expect
-      .poll(
-        async () =>
-          page.locator('a[href^="/song/"] .text-card-title').count(),
-        { timeout: 20_000 }
-      )
-      .toBeGreaterThan(0)
+    // Explore's Trending songs are already on screen, so wait for the
+    // results' own heading before reading any titles.
+    await expect(page.getByRole('heading', { name: /^Songs/ })).toBeVisible({ timeout: 20_000 })
     return page.locator('a[href^="/song/"] .text-card-title').allInnerTexts()
   }
 

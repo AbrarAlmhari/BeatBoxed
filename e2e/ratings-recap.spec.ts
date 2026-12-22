@@ -150,6 +150,36 @@ test('the recap: this month, an empty month before it, and nothing after it', as
   await expect(page.getByRole('button', { name: 'Share your month' })).toHaveCount(0)
 })
 
+test('early in a month Home offers last month, until it is closed', async ({ page }, info) => {
+  const me = await person('offer', info.project.name)
+  // The clock goes back, never forward: a later one would expire the login.
+  const now = new Date()
+  const early = new Date(now.getFullYear(), now.getMonth(), Math.min(now.getDate(), 3), 0, 5)
+  const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 15, 12)
+  await adminFetch('/rest/v1/reviews', {
+    method: 'POST',
+    body: JSON.stringify(songs.map((s) => ({ user_id: me.id, song_id: s.id, rating: 4, created_at: lastMonth.toISOString() }))),
+  })
+  await page.clock.setFixedTime(early)
+  await login(page, me.email)
+  const offer = page.getByRole('region', { name: 'Monthly recap' })
+  const name = new Intl.DateTimeFormat('en', { month: 'long' }).format(lastMonth)
+  await expect(offer.getByRole('heading', { name: `Your ${name} in music is ready` })).toBeVisible()
+
+  await offer.getByRole('link', { name: 'See your top songs' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: `Your ${name} in music` })).toBeVisible()
+  await expect(page.getByText('Your top song', { exact: true })).toBeVisible()
+
+  await page.evaluate(() => Object.keys(localStorage).filter((k) => /recap/i.test(k)).forEach((k) => localStorage.removeItem(k)))
+  await page.goto('/')
+  await offer.getByRole('button', { name: 'Dismiss' }).click()
+  await expect(offer).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('tablist', { name: 'Feed' })).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await expect(offer).toHaveCount(0)
+})
+
 test('shortcuts: ? lists them, N writes a review, and neither acts while typing', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'keyboards only')
   const me = await person('keys', info.project.name)
