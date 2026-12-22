@@ -144,11 +144,25 @@ async function ratingsForClientSide(songIds: string[]) {
 /**
  * The same track can be cached more than once: one row per release it's on
  * (an album and its deluxe edition each have their own Spotify id). Lists
- * show it once. Same title (ignoring case and spacing) by the same artist
- * counts as the same track.
+ * show it once. Same title by the same artist counts as the same track,
+ * ignoring case, spacing and labels that only name the edition ("- 2005
+ * Remaster", "(Deluxe)"). A live, acoustic or remixed version stays separate.
  */
+const EDITION =
+  /remaster|deluxe|single version|album version|original version|lp version|\bmono\b|\bstereo\b|bonus track|anniversary|expanded|explicit|clean version/i
+const OTHER_TAKE = /\b(live|acoustic|remix|mix|demo|instrumental|karaoke|cover|sped up|slowed)\b/i
+const isEdition = (label: string) => EDITION.test(label) && !OTHER_TAKE.test(label)
+
+function withoutEdition(title: string) {
+  const bare = title
+    .replace(/[([][^)\]]*[)\]]/g, (part) => (isEdition(part) ? '' : part))
+    .replace(/\s[-–]\s[^-–]*$/, (part) => (isEdition(part) ? '' : part))
+  // A song whose whole title reads as a label keeps it.
+  return bare.trim() ? bare : title
+}
+
 export function trackKey(song: Pick<SongCardModel, 'title' | 'artistId' | 'artistName'>) {
-  const title = song.title.toLowerCase().replace(/\s+/g, ' ').trim()
+  const title = withoutEdition(song.title).toLowerCase().replace(/\s+/g, ' ').trim()
   return `${title}|${song.artistId ?? song.artistName.toLowerCase().trim()}`
 }
 
@@ -1545,6 +1559,30 @@ export async function getPendingRequestSummary(
 }
 
 /* ------------------------------------------------------------ unified search */
+
+export type QuickResults = { songs: SongCardModel[]; artists: ArtistCardModel[]; people: PersonCardModel[] }
+
+/**
+ * The first few matches of each kind, for quick search. Only what's already
+ * saved, never Spotify. One kind failing leaves the others; all failing throws.
+ */
+export async function quickSearch(query: string, viewerId?: string): Promise<QuickResults> {
+  const [songs, artists, people] = await Promise.allSettled([
+    localSongs(query, null).then((rows) => dedupeSongs(rows.map((r) => toCardModel(r))).slice(0, 5)),
+    localArtists(query, null).then((found) => {
+      const typed = query.toLowerCase()
+      const starts = (a: ArtistCardModel) => Number(a.name.toLowerCase().startsWith(typed))
+      return found.sort((a, b) => starts(b) - starts(a)).slice(0, 3)
+    }),
+    searchPeople(query, viewerId, 4),
+  ])
+  if (songs.status === 'rejected' && artists.status === 'rejected' && people.status === 'rejected') throw songs.reason
+  return {
+    songs: songs.status === 'fulfilled' ? songs.value : [],
+    artists: artists.status === 'fulfilled' ? artists.value : [],
+    people: people.status === 'fulfilled' ? people.value.slice(0, 3) : [],
+  }
+}
 
 /**
  * One query, every result type. Sections run in parallel and a failing

@@ -1,8 +1,12 @@
 import { NavLink } from 'react-router-dom'
+import { PenLine, Search } from 'lucide-react'
+import { useCreate } from '@/lib/create'
 import { NAV_ITEMS } from '@/lib/nav'
 import { cn } from '@/lib/cn'
 import { Logo } from '@/components/ui/Logo'
 import { useTapToTop } from '@/lib/scroll'
+
+const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
 
 /**
  * Tablet and up. Hidden below `md`, where BottomTabBar takes over.
@@ -10,6 +14,7 @@ import { useTapToTop } from '@/lib/scroll'
  */
 export function Sidebar() {
   const tapToTop = useTapToTop()
+  const create = useCreate()
   return (
     <aside
       className="fixed inset-y-0 left-0 z-30 hidden w-20 flex-col border-r border-white/5 bg-surface/60 px-3 py-6 backdrop-blur-xl md:flex lg:w-60 lg:px-4"
@@ -23,6 +28,19 @@ export function Sidebar() {
           className="hidden h-11 w-auto max-w-full lg:block"
         />
       </div>
+
+      <button
+        type="button"
+        onClick={create.openSearch}
+        title="Quick search (Ctrl K)"
+        className="mb-4 flex min-h-11 items-center justify-center gap-3 rounded-button border border-line-strong bg-white/[0.03] text-muted-foreground transition-colors duration-200 ease-soft hover:bg-white/[0.07] hover:text-foreground lg:justify-start lg:px-3"
+      >
+        <Search className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+        <span className="sr-only text-body lg:not-sr-only">Quick search</span>
+        <kbd aria-hidden className="ml-auto hidden rounded-md border border-line-strong px-1.5 py-0.5 font-sans text-[11px] lg:block">
+          {MOD} K
+        </kbd>
+      </button>
 
       <nav className="flex flex-col gap-1">
         {NAV_ITEMS.map(({ label, to, icon: Icon }) => (
@@ -66,6 +84,16 @@ export function Sidebar() {
           </NavLink>
         ))}
       </nav>
+
+      <button
+        type="button"
+        onClick={create.openComposer}
+        title="New review"
+        className="btn-primary mt-6 text-button transition-[filter,scale] duration-200 ease-soft hover:brightness-90 active:scale-[0.98]"
+      >
+        <PenLine className="size-[18px] shrink-0" strokeWidth={2} aria-hidden />
+        <span className="sr-only lg:not-sr-only">New review</span>
+      </button>
     </aside>
   )
 }

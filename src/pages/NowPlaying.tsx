@@ -99,16 +99,19 @@ export default function NowPlaying() {
 
   if (!current) {
     return (
-      <EmptyState
-        face="sleepy-sticker"
-        title="Nothing playing"
-        detail="Press play on a song and it'll show up here."
-        action={
-          <Link to="/explore" className={emptyActionClass}>
-            Find something to play
-          </Link>
-        }
-      />
+      <div className="mx-auto w-full max-w-2xl">
+        <h1 className="sr-only">Now playing</h1>
+        <EmptyState
+          face="sleepy-sticker"
+          title="Nothing playing"
+          detail="Press play on a song and it'll show up here."
+          action={
+            <Link to="/explore" className={emptyActionClass}>
+              Find something to play
+            </Link>
+          }
+        />
+      </div>
     )
   }
 
@@ -263,7 +266,7 @@ export default function NowPlaying() {
           onClick={() => toggle()}
           disabled={loading || unavailable}
           aria-label={isPlaying ? 'Pause' : 'Play'}
-          className="grid size-16 place-items-center rounded-full bg-primary text-white transition-all duration-200 ease-soft hover:bg-accent active:scale-95 disabled:opacity-40 disabled:hover:bg-primary"
+          className="grid size-16 place-items-center rounded-full bg-primary-solid text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-95 disabled:opacity-40 disabled:hover:bg-primary-solid"
         >
           {loading ? (
             <Loader2 className="size-7 animate-spin" strokeWidth={2.5} aria-hidden />

@@ -194,7 +194,7 @@ export function StepProfile({ userId, profile, setProfile, next, back }: StepPro
               {initial}
             </span>
           )}
-          <span className="absolute -bottom-0.5 -right-0.5 grid size-10 place-items-center rounded-full border-4 border-background bg-primary text-white">
+          <span className="absolute -bottom-0.5 -right-0.5 grid size-10 place-items-center rounded-full border-4 border-background bg-primary-solid text-white">
             {uploading ? (
               <Loader2 className="size-4 animate-spin motion-reduce:animate-none" strokeWidth={2.5} />
             ) : (
@@ -552,7 +552,7 @@ export function StepArtists({ profile, next, back }: StepProps) {
                       )}
                     </span>
                     {on && (
-                      <span className="absolute bottom-0 right-0 grid size-8 place-items-center rounded-full border-[3px] border-background bg-primary text-white">
+                      <span className="absolute bottom-0 right-0 grid size-8 place-items-center rounded-full border-[3px] border-background bg-primary-solid text-white">
                         <Check className="size-4" strokeWidth={3} aria-hidden />
                       </span>
                     )}
@@ -951,7 +951,7 @@ export function AllSetStep({ userId, profile, likedCount }: StepProps & { likedC
           type="button"
           onClick={() => void finish('tour')}
           disabled={pending !== null}
-          className="flex min-h-13 w-full items-center justify-center gap-2 rounded-chip bg-primary px-6 text-[17px] font-semibold text-white transition-all duration-200 ease-soft hover:bg-accent disabled:opacity-60"
+          className="flex min-h-13 w-full items-center justify-center gap-2 rounded-chip bg-primary-solid px-6 text-[17px] font-semibold text-white transition-all duration-200 ease-soft hover:bg-primary-deep disabled:opacity-60"
         >
           {pending === 'tour' && <Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden />}
           Show me around

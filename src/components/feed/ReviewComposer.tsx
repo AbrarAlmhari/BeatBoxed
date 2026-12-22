@@ -313,7 +313,7 @@ export function ReviewComposer({
             type="button"
             onClick={() => void post()}
             disabled={!canPost}
-            className="flex w-full items-center justify-center gap-2 rounded-button bg-primary px-4 py-3.5 text-button text-white transition-all duration-200 ease-soft hover:bg-accent active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary"
+            className="flex w-full items-center justify-center gap-2 rounded-button bg-primary-solid px-4 py-3.5 text-button text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary-solid"
           >
             {posting && <Loader2 className="size-4 animate-spin" strokeWidth={2.5} aria-hidden />}
             {existing ? 'Save changes' : 'Post review'}

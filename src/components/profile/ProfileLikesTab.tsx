@@ -217,7 +217,7 @@ function LikedSongs({ userId, isOwn, handle }: { userId: string; isOwn: boolean;
               type="button"
               onClick={() => (current ? player.toggle() : player.playQueue(songs, i))}
               aria-label={playing ? `Pause ${song.title}` : `Play ${song.title}`}
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white transition-all duration-200 ease-soft hover:bg-accent active:scale-95"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-solid text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-95"
             >
               {current && player.loading ? (
                 <Loader2 className="size-4 animate-spin" strokeWidth={2.25} />

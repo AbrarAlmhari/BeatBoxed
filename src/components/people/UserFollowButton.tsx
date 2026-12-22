@@ -109,7 +109,7 @@ export function UserFollowButton({
     pad
   )
   const primary = cn(
-    'flex shrink-0 items-center gap-1.5 rounded-button bg-primary text-white transition-colors duration-200 ease-soft hover:bg-accent active:scale-[0.97] disabled:opacity-60',
+    'flex shrink-0 items-center gap-1.5 rounded-button bg-primary-solid text-white transition-colors duration-200 ease-soft hover:bg-primary-deep active:scale-[0.97] disabled:opacity-60',
     pad
   )
   const active = cn(

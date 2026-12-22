@@ -82,7 +82,7 @@ export function FollowButton({
           ? 'border-danger/60 bg-danger/10 text-danger'
           : following
             ? 'btn-following font-semibold'
-            : 'border-transparent bg-primary font-semibold text-white hover:bg-primary/90'
+            : 'border-transparent bg-primary-solid font-semibold text-white hover:bg-primary-deep'
       )}
     >
       {/* Only the initial load spins. A write in flight shows nothing: the

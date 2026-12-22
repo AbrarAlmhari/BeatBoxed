@@ -50,6 +50,7 @@ import {
   type PlaylistTrack,
 } from '@/lib/playlists'
 import { checkCoverFile, COVER_TYPES } from '@/lib/image'
+import { usePageTitle } from '@/lib/pageTitle'
 import { logError, logWarn } from '@/lib/log'
 
 export default function Playlist() {
@@ -60,6 +61,7 @@ export default function Playlist() {
   const toast = useToast()
 
   const [playlist, setPlaylist] = useState<PlaylistDetail | null>(null)
+  usePageTitle(playlist?.title)
   const [loading, setLoading] = useState(true)
   const [missing, setMissing] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -484,7 +486,7 @@ export default function Playlist() {
                     disabled={songs.length === 0}
                     onClick={() => (playingThis && player.isPlaying ? player.toggle() : player.playQueue(songs, 0))}
                     aria-label={playingThis && player.isPlaying ? 'Pause' : 'Play'}
-                    className="grid size-14 place-items-center rounded-full bg-primary text-white shadow-[0_8px_28px_rgb(139_92_246/0.45)] transition-all duration-200 ease-soft hover:bg-accent active:scale-95 disabled:opacity-50"
+                    className="grid size-14 place-items-center rounded-full bg-primary-solid text-white shadow-[0_8px_28px_rgb(139_92_246/0.45)] transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-95 disabled:opacity-50"
                   >
                     {playingThis && player.isPlaying ? (
                       <Pause className="size-6 fill-current" strokeWidth={0} />

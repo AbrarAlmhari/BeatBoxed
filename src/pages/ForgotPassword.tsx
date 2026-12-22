@@ -43,7 +43,7 @@ export default function ForgotPassword() {
   }
 
   const backToLogin = (
-    <Link to="/login" className="text-accent transition-colors duration-200 hover:text-foreground">
+    <Link to="/login" className="text-accent underline decoration-accent/50 underline-offset-4 transition-colors duration-200 hover:text-foreground">
       Back to log in
     </Link>
   )

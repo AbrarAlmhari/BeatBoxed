@@ -134,12 +134,13 @@ export default function About() {
           {!loading && !user && (
             <Link
               to="/signup"
-              className="inline-flex min-h-10 items-center rounded-full bg-primary px-4 text-button text-white transition-all duration-200 ease-soft hover:bg-accent active:scale-[0.98]"
+              className="inline-flex min-h-10 items-center rounded-full bg-primary-solid px-4 text-button text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-[0.98]"
             >
               {ABOUT.joinLabel}
             </Link>
           )}
         </header>
+        <main className="flex flex-col">
 
         <section className="flex flex-col items-center pt-7 pb-9 text-center">
           <p className="text-meta font-semibold tracking-[0.12em] text-accent uppercase">{intro.eyebrow}</p>
@@ -207,6 +208,7 @@ export default function About() {
           </ul>
         </Section>
 
+        </main>
         <footer className="mt-12 flex flex-wrap justify-between gap-x-5 gap-y-2 border-t border-line pt-5 text-secondary text-muted-foreground">
           <span>{footer.credit}</span>
           <span>{footer.signoff}</span>
@@ -334,7 +336,7 @@ function MemberCard({
           <h3 className="text-card-title text-foreground">
             {member.name}
             {member.lead && (
-              <span className="ml-1.5 inline-block rounded-full bg-primary px-2 py-px align-[2px] text-[0.6875rem] font-bold text-white">
+              <span className="ml-1.5 inline-block rounded-full bg-primary-solid px-2 py-px align-[2px] text-[0.6875rem] font-bold text-white">
                 {badge}
               </span>
             )}

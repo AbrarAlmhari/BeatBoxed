@@ -298,7 +298,7 @@ export default function Notifications() {
             </span>
           </span>
           <span className="flex shrink-0 items-center gap-1.5">
-            <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-meta text-white">
+            <span className="grid min-w-5 place-items-center rounded-full bg-primary-solid px-1.5 text-meta text-white">
               {requests.length}
             </span>
             <ChevronRight className="size-4 text-muted-foreground" strokeWidth={2} />
@@ -375,7 +375,13 @@ export default function Notifications() {
                         >
                           <span className="min-w-0 flex-1 text-body text-muted-foreground">
                             {rendered.body}
-                            <span className="whitespace-nowrap"> · {shortAgo(item.at)}</span>
+                            {item.kind === 'notification' ? (
+                              <span className="whitespace-nowrap"> · {shortAgo(item.at)}</span>
+                            ) : (
+                              // An announcement's text is its own block, so the
+                              // time sits on a line below it.
+                              <span className="block text-meta">{shortAgo(item.at)}</span>
+                            )}
                           </span>
                           {d.unread && (
                             <span aria-label="Unread" className="mt-2 size-2.5 shrink-0 rounded-full bg-like" />

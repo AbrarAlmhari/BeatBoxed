@@ -64,7 +64,26 @@ export default function Explore() {
    * blank page, and a search is shareable.
    */
   const [searchParams, setSearchParams] = useSearchParams()
-  const query = searchParams.get('q') ?? ''
+  const urlQuery = searchParams.get('q') ?? ''
+  /**
+   * What's in the box. Kept here as well as in the address, because the
+   * router updates the address a moment later, and a box that showed only
+   * the address dropped letters when someone typed quickly.
+   */
+  const [query, setText] = useState(urlQuery)
+  /** What the box has sent to the address and not seen arrive yet. */
+  const sent = useRef<string[]>([])
+  useEffect(() => {
+    const i = sent.current.lastIndexOf(urlQuery)
+    if (i >= 0) {
+      // Our own typing arriving, maybe a letter or two late: leave the box be.
+      sent.current = sent.current.slice(i + 1)
+      return
+    }
+    // Back, Forward or a link changed it: the box follows.
+    sent.current = []
+    setText(urlQuery)
+  }, [urlQuery])
   const filter = (searchParams.get('filter') as Filter | null) ?? 'all'
 
   function patchParams(patch: Record<string, string | null>) {
@@ -85,7 +104,12 @@ export default function Explore() {
 
   // An empty search box also puts the filter back to All: the chips only
   // filter search results, and they're hidden until there's a search.
-  const setQuery = (v: string) => patchParams(v.trim() ? { q: v } : { q: null, filter: null })
+  const setQuery = (v: string) => {
+    setText(v)
+    const q = v.trim() ? v : ''
+    if (q !== urlQuery || sent.current.length > 0) sent.current.push(q)
+    patchParams(q ? { q } : { q: null, filter: null })
+  }
   const setFilter = (v: Filter) => patchParams({ filter: v === 'all' ? null : v })
 
   const debouncedQuery = useDebouncedValue(query, 250)

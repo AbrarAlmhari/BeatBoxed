@@ -109,7 +109,7 @@ export function TopBar() {
         </p>
       ) : (
         // The wordmark lives in the sidebar from `md` up, so only phones need it.
-        <Logo variant="full" glow="v3" className="h-9 w-auto max-w-[150px] md:invisible" />
+        <Logo variant="full" glow="md" className="h-9 w-auto max-w-[150px] md:invisible" />
       )}
 
       <div className="flex-1" />

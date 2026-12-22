@@ -116,7 +116,7 @@ export function PlaylistForm({
         <button
           type="submit"
           disabled={saving}
-          className="flex items-center gap-1.5 min-h-11 rounded-button bg-primary px-3 text-button text-white transition-all duration-200 ease-soft hover:bg-primary/90 active:scale-[0.97] disabled:opacity-60"
+          className="flex items-center gap-1.5 min-h-11 rounded-button bg-primary-solid px-3 text-button text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-[0.97] disabled:opacity-60"
         >
           {saving && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
           {submitLabel}

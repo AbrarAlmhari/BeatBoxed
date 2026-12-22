@@ -18,6 +18,7 @@ import {
   syncAlbumTracks,
   type AlbumDetail,
 } from '@/lib/artists'
+import { usePageTitle } from '@/lib/pageTitle'
 import { logError } from '@/lib/log'
 
 /** album | single | compilation -> what the header says. */
@@ -32,6 +33,7 @@ export default function Album() {
   const player = usePlayer()
 
   const [album, setAlbum] = useState<AlbumDetail | null>(null)
+  usePageTitle(album?.title)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   /** True while the first fetch of the track list is running. */
@@ -178,7 +180,7 @@ export default function Album() {
                   ? player.toggle()
                   : player.playQueue(tracks, 0)
               }
-              className="flex min-h-11 items-center gap-2 rounded-button bg-primary px-5 text-button text-white transition-all duration-200 ease-soft hover:bg-primary/90 active:scale-[0.97] disabled:opacity-50"
+              className="flex min-h-11 items-center gap-2 rounded-button bg-primary-solid px-5 text-button text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-[0.97] disabled:opacity-50"
             >
               {playingThis && player.isPlaying ? (
                 <>

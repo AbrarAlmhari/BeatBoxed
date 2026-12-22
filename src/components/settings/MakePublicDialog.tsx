@@ -123,7 +123,7 @@ export function MakePublicDialog({
             // Not before the count is known: the user must see what they're
             // agreeing to.
             disabled={summary === null}
-            className="min-h-11 rounded-button bg-primary px-4 text-button text-white transition-all duration-200 ease-soft hover:bg-accent active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-primary"
+            className="min-h-11 rounded-button bg-primary-solid px-4 text-button text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-primary-solid"
           >
             {count > 0 ? 'Make public and accept all' : 'Make public'}
           </button>

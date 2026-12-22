@@ -51,7 +51,21 @@ type PlayerApi = PlayerState & {
   next: () => void
   previous: () => void
   seek: (seconds: number) => void
+  /** 0 to 1, remembered on this device. */
+  volume: number
+  setVolume: (volume: number) => void
   stop: () => void
+}
+
+const VOLUME_KEY = 'beatboxed:volume'
+function savedVolume() {
+  try {
+    const raw = localStorage.getItem(VOLUME_KEY)
+    const v = raw === null ? 1 : Number(raw)
+    return v >= 0 && v <= 1 ? v : 1
+  } catch {
+    return 1
+  }
 }
 
 const PlayerContext = createContext<PlayerApi | null>(null)
@@ -88,6 +102,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     position: 0,
     duration: 0,
   })
+
+  const [volume, setVolumeState] = useState(savedVolume)
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume
+  }, [volume])
+  const setVolume = useCallback((next: number) => {
+    const v = Math.min(1, Math.max(0, next))
+    setVolumeState(v)
+    try {
+      localStorage.setItem(VOLUME_KEY, String(v))
+    } catch {
+      // Storage is off (private browsing): it still applies this visit.
+    }
+  }, [])
 
   // Guards against a slow lookup for a track the user already moved past.
   const loadToken = useRef(0)
@@ -501,8 +529,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [user, stop])
 
   const value = useMemo<PlayerApi>(
-    () => ({ ...state, historyVersion, playQueue, toggle, next, previous, seek, stop }),
-    [state, historyVersion, playQueue, toggle, next, previous, seek, stop]
+    () => ({ ...state, historyVersion, volume, setVolume, playQueue, toggle, next, previous, seek, stop }),
+    [state, historyVersion, volume, setVolume, playQueue, toggle, next, previous, seek, stop]
   )
 
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>

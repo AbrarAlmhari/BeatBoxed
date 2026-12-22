@@ -56,7 +56,7 @@ export function WelcomeCard() {
             dismiss()
             navigate(`/profile/${user.id}?edit=tags`)
           }}
-          className="min-h-12 rounded-chip bg-primary px-4 text-button text-white transition-colors duration-200 ease-soft hover:bg-accent"
+          className="min-h-12 rounded-chip bg-primary-solid px-4 text-button text-white transition-colors duration-200 ease-soft hover:bg-primary-deep"
         >
           Pick my tags
         </button>

@@ -86,7 +86,7 @@ export function MuteConfirm({
               type="button"
               onClick={() => void confirm()}
               disabled={pending}
-              className="flex min-h-12 items-center justify-center gap-2 rounded-chip bg-primary text-button text-white transition-colors duration-200 ease-soft hover:bg-accent disabled:opacity-60"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-chip bg-primary-solid text-button text-white transition-colors duration-200 ease-soft hover:bg-primary-deep disabled:opacity-60"
             >
               {pending && <Loader2 className="size-4 animate-spin" strokeWidth={2} aria-hidden />}
               Mute

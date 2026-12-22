@@ -102,7 +102,7 @@ export function FeedCard({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {/* Who (name over handle) and when, stars and the menu at the top
             right. The same on Home and on profiles. */}
-        <div className="-my-1.5 flex items-start justify-between gap-2">
+        <div className="-mt-1.5 mb-0.5 flex items-start justify-between gap-2">
             <ReviewByline
               href={`/profile/${review.userId}`}
               name={isOwn ? 'You' : name}
@@ -176,7 +176,7 @@ export function FeedCard({
             aria-label={isPlaying ? `Pause ${song.title}` : `Play ${song.title}`}
             className="group/play tap-44 grid size-8 shrink-0 place-items-center rounded-full"
           >
-            <span className="grid size-8 place-items-center rounded-full bg-primary text-white shadow-glow-sm transition-all duration-200 ease-soft group-hover/play:bg-accent group-active/play:scale-95">
+            <span className="grid size-8 place-items-center rounded-full bg-primary-solid text-white shadow-glow-sm transition-all duration-200 ease-soft group-hover/play:bg-primary-deep group-active/play:scale-95">
               {isCurrent && player.loading ? (
                 <Loader2 className="size-3.5 animate-spin" strokeWidth={2.25} />
               ) : isPlaying ? (
@@ -513,7 +513,7 @@ function ReportDialog({
             type="button"
             onClick={() => void submit()}
             disabled={pending}
-            className="rounded-button bg-primary px-4 py-2.5 text-button text-white transition-colors duration-200 ease-soft hover:bg-accent disabled:opacity-60"
+            className="rounded-button bg-primary-solid px-4 py-2.5 text-button text-white transition-colors duration-200 ease-soft hover:bg-primary-deep disabled:opacity-60"
           >
             Report
           </button>

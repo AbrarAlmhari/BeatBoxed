@@ -51,7 +51,7 @@ export function EmptyState({
 
 /** The one action an empty state offers, in the primary style. */
 export const emptyActionClass =
-  'mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-button bg-primary px-4 text-button text-white transition-all duration-200 ease-soft hover:bg-accent active:scale-[0.98]'
+  'mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-button bg-primary-solid px-4 text-button text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-[0.98]'
 
 /** A quieter action (Retry, Clear filters): secondary style. */
 export const emptySecondaryActionClass =

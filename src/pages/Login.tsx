@@ -56,7 +56,7 @@ export default function Login() {
           New here?{' '}
           <Link
             to="/signup"
-            className="text-accent transition-colors duration-200 hover:text-foreground"
+            className="text-accent underline decoration-accent/50 underline-offset-4 transition-colors duration-200 hover:text-foreground"
           >
             Create an account
           </Link>

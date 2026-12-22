@@ -98,7 +98,7 @@ export function MediaCard({
               isCurrent ? 'opacity-100' : 'play-affordance'
             )}
           >
-            <span className="grid size-10 place-items-center rounded-full bg-primary shadow-lg">
+            <span className="grid size-10 place-items-center rounded-full bg-primary-solid shadow-lg">
               {isLoading ? (
                 <Loader2 className="size-[18px] animate-spin text-white" strokeWidth={2.5} />
               ) : isPlaying ? (
