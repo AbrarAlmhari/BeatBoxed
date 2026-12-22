@@ -143,7 +143,7 @@ test.describe('onboarding', () => {
 
     const titles = ['Rate a song', 'Ask me anything', 'Explore', 'Your library', 'Your profile']
     for (const title of titles) {
-      await page.getByRole('button', { name: 'Next' }).click()
+      await page.getByRole('button', { name: 'Next', exact: true }).click()
       await expect(page.getByRole('dialog', { name: title })).toBeVisible()
     }
     // The Ask Beatie step explains songs; it doesn't recommend them.
@@ -152,7 +152,7 @@ test.describe('onboarding', () => {
     await page.getByRole('button', { name: 'Back', exact: true }).click()
     await page.getByRole('button', { name: 'Back', exact: true }).click()
     await expect(page.getByText(/Ask me what the lyrics mean, get a translation, or learn about the artist/)).toBeVisible()
-    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click()
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next', exact: true }).click()
     await page.getByRole('button', { name: 'Finish' }).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.getByText("You're ready!")).toBeVisible()
