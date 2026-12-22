@@ -5,6 +5,7 @@ import { Artwork } from '@/components/feed/Artwork'
 import { ReviewComposer } from '@/components/feed/ReviewComposer'
 import { PersonAvatar } from '@/components/conversations/PersonAvatar'
 import { PageGlow } from '@/components/ui/PageGlow'
+import { RatingBars } from '@/components/ui/RatingBars'
 import { StarInput } from '@/components/ui/StarInput'
 import { StarRating } from '@/components/ui/StarRating'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -14,6 +15,7 @@ import { usePlayer } from '@/lib/player'
 import { useToast } from '@/lib/toast'
 import { COVER_FALLBACK, useCoverColors } from '@/lib/coverColors'
 import { getWeeklySong, setMyRating, weekRange, type WeeklySong as Week } from '@/lib/mood'
+import type { Spread } from '@/lib/ratings'
 import { ScrollRow } from '@/components/ui/ScrollRow'
 import { logError } from '@/lib/log'
 
@@ -83,7 +85,6 @@ export default function WeeklySong() {
   const s = week.song
   const isCurrent = player.current?.id === s.id
   const playing = isCurrent && player.isPlaying
-  const max = Math.max(1, ...Object.values(week.distribution))
 
   return (
     <div className="relative isolate">
@@ -156,19 +157,7 @@ export default function WeeklySong() {
               {week.ratings} {week.ratings === 1 ? 'rating' : 'ratings'}
             </span>
           </div>
-          <ul className="flex min-w-0 flex-1 flex-col gap-1.5" aria-label="Ratings by stars">
-            {([5, 4, 3, 2, 1] as const).map((n) => (
-              <li key={n} className="flex items-center gap-3 text-secondary text-muted-foreground">
-                <span className="w-3 text-right">{n}</span>
-                <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
-                  <span className="block h-full rounded-full bg-star" style={{ width: `${(week.distribution[n] / max) * 100}%` }} />
-                </span>
-                <span className="w-6 text-right" aria-label={`${week.distribution[n]} ${n}-star ratings`}>
-                  {week.distribution[n]}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <RatingBars spread={[1, 2, 3, 4, 5].map((n) => week.distribution[n as 1 | 2 | 3 | 4 | 5]) as Spread} />
         </section>
 
         <section aria-labelledby="week-saying" className="flex flex-col gap-3">

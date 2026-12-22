@@ -14,6 +14,7 @@ const TITLES: Record<string, string> = {
   '/settings': 'Settings',
   '/settings/muted': 'Muted accounts',
   '/week': 'Song of the week',
+  '/recap': 'Your month in music',
   '/notifications': 'Notifications',
   '/notifications/requests': 'Follow requests',
   '/now-playing': 'Now playing',

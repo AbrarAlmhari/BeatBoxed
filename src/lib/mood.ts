@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { clearFeedCache } from './feedCache'
 
 /**
  * The daily mood check-in (#9) and the song of the week (#10), as the app
@@ -355,6 +356,7 @@ export async function setMyRating(songId: string, userId: string, rating: number
     .eq('user_id', userId)
     .select('id')
   if (error) throw error
+  clearFeedCache()
   if ((data ?? []).length > 0) return
   const { error: insertError } = await client.from('reviews').insert({ song_id: songId, user_id: userId, rating })
   if (insertError) throw insertError

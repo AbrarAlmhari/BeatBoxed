@@ -10,11 +10,12 @@ const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || t.matches('input, textarea, select'))
 
 /**
- * The app's keyboard shortcuts: Ctrl K or ⌘K (also /) for quick search, and
- * Space to play or pause while a song is loaded. None of them act while a
+ * The app's keyboard shortcuts: Ctrl K or ⌘K (also /) for quick search, N
+ * for a new review, ? for the list of them, and Space to play or pause
+ * while a song is loaded. None of them act while a
  * dialog is open, and the plain keys not while typing or on a control.
  */
-export function useShortcuts(on: { search: () => void; playPause: (() => void) | null }) {
+export function useShortcuts(on: { search: () => void; write: () => void; help: () => void; playPause: (() => void) | null }) {
   const latest = useRef(on)
   latest.current = on
   useEffect(() => {
@@ -25,6 +26,12 @@ export function useShortcuts(on: { search: () => void; playPause: (() => void) |
       if (combo || (plain && e.key === '/' && !isTyping(e.target))) {
         e.preventDefault()
         latest.current.search()
+      } else if (plain && !e.shiftKey && e.key.toLowerCase() === 'n' && !isTyping(e.target)) {
+        e.preventDefault()
+        latest.current.write()
+      } else if (plain && e.key === '?' && !isTyping(e.target)) {
+        e.preventDefault()
+        latest.current.help()
       } else if (plain && e.key === ' ' && !isBusy(e.target) && latest.current.playPause) {
         e.preventDefault()
         latest.current.playPause()

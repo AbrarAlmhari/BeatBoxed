@@ -1,8 +1,9 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Suspense, useEffect } from 'react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import { Sidebar } from './Sidebar'
 import { BottomTabBar } from './BottomTabBar'
 import { TopBar } from './TopBar'
+import { ShortcutsHelp } from './ShortcutsHelp'
 import { cn } from '@/lib/cn'
 import { MiniPlayer } from '@/components/player/MiniPlayer'
 import { BeatieTour } from '@/components/onboarding/BeatieTour'
@@ -41,7 +42,14 @@ function ShellBody() {
   const miniPlayerShown = Boolean(current) && pathname !== '/now-playing'
 
   useScrollMemory()
-  useShortcuts({ search: create.openSearch, playPause: current && !unavailable ? () => toggle() : null })
+  const [helpOpen, setHelpOpen] = useState(false)
+  const closeHelp = useCallback(() => setHelpOpen(false), [])
+  useShortcuts({
+    search: create.openSearch,
+    write: create.openComposer,
+    help: () => setHelpOpen(true),
+    playPause: current && !unavailable ? () => toggle() : null,
+  })
 
   // A page outside the shell can leave a message for the next one, e.g.
   // reset password's "Password updated" on Home: navigate(to, { state: {
@@ -93,6 +101,7 @@ function ShellBody() {
       </div>
 
       <MiniPlayer />
+      <ShortcutsHelp open={helpOpen} onClose={closeHelp} />
       {/* Opened from Home (after setup, the welcome card) or Settings. */}
       <BeatieTour />
       <BottomTabBar />

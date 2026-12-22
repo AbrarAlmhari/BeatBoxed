@@ -14,6 +14,7 @@ import { COVER_FALLBACK, useCoverColors } from '@/lib/coverColors'
 import { FollowButton } from '@/components/ui/FollowButton'
 import { AddToPlaylistButton } from '@/components/playlist/AddToPlaylistButton'
 import { StarRating } from '@/components/ui/StarRating'
+import { RatingCard } from '@/components/song/RatingCard'
 import { ReviewsTab } from '@/components/song/ReviewsTab'
 import { BeatieCard } from '@/components/beatie/BeatieCard'
 import { LyricsView } from '@/components/beatie/LyricsView'
@@ -87,6 +88,10 @@ export default function Song() {
   const lyricsRequestedFor = useRef<string | null>(null)
 
   const [liked, setLiked] = useState(false)
+  // Two places change your review: the star card and the form below. Each
+  // bumps the other's number so both always show the same thing.
+  const [writes, setWrites] = useState(0)
+  const [taps, setTaps] = useState(0)
   const [active, setActive] = useState<Section>('about')
   const aboutRef = useRef<HTMLElement>(null)
   const beatieRef = useRef<HTMLElement>(null)
@@ -458,7 +463,16 @@ export default function Song() {
       </nav>
 
       <section id="about" ref={aboutRef} aria-label="About" className="scroll-mt-36">
-        <SectionHeader title="About" className="mb-4" />
+        <RatingCard
+          songId={song.id}
+          version={writes}
+          onRated={() => {
+            refreshStats()
+            setTaps((n) => n + 1)
+          }}
+          onWrite={() => jumpTo('reviews')}
+        />
+        <SectionHeader title="About" className="mb-4 mt-8" />
         <Card padding="none">
           <dl className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
           {facts.map(([label, value, albumId]) => (
@@ -538,7 +552,11 @@ export default function Song() {
         <SectionHeader title="Reviews" className="mb-4" />
         <ReviewsTab
           songId={song.id}
-          onStatsChange={refreshStats}
+          onStatsChange={() => {
+            refreshStats()
+            setWrites((n) => n + 1)
+          }}
+          version={taps}
           targetReviewId={targetReviewId}
           targetCommentId={targetCommentId}
           replyToTarget={replyToTarget}

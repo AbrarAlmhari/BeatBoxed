@@ -28,6 +28,7 @@ const Album = lazyPage(() => import('@/pages/Album'))
 const SettingsPage = lazyPage(() => import('@/pages/Settings'))
 const MutedAccounts = lazyPage(() => import('@/pages/MutedAccounts'))
 const WeeklySong = lazyPage(() => import('@/pages/WeeklySong'))
+const Recap = lazyPage(() => import('@/pages/Recap'))
 const Notifications = lazyPage(() => import('@/pages/Notifications'))
 const FollowRequests = lazyPage(() => import('@/pages/FollowRequests'))
 const ProfileFollows = lazyPage(() => import('@/pages/ProfileFollows'))
@@ -89,6 +90,7 @@ export default function App() {
               <Route path="settings" element={<SettingsPage />} />
               <Route path="settings/muted" element={<MutedAccounts />} />
               <Route path="week" element={<WeeklySong />} />
+              <Route path="recap" element={<Recap />} />
               <Route path="notifications" element={<Notifications />} />
               <Route path="notifications/requests" element={<FollowRequests />} />
               <Route path="now-playing" element={<NowPlaying />} />

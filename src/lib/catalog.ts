@@ -975,6 +975,26 @@ export async function getSongReviews(
   return { reviews, total: count ?? reviews.length }
 }
 
+/** One person's review of a song, or null. */
+export async function getMyReview(songId: string, userId: string): Promise<ReviewWithAuthor | null> {
+  const { data, error } = await requireClient()
+    .from('reviews')
+    .select(REVIEW_SELECT)
+    .eq('song_id', songId)
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (error) throw error
+  if (!data) return null
+  const row = data as unknown as ReviewRow
+  const { data: like } = await requireClient()
+    .from('review_likes')
+    .select('review_id')
+    .eq('user_id', userId)
+    .eq('review_id', row.id)
+    .maybeSingle()
+  return toReviewModel(row, Boolean(like))
+}
+
 export function toReviewModel(r: ReviewRow, likedByMe: boolean): ReviewWithAuthor {
   const p = one(r.profiles)
   return {
