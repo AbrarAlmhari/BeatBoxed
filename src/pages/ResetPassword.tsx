@@ -65,7 +65,7 @@ export default function ResetPassword() {
       title="Choose a new password"
       subtitle={`For ${session.user.email}. Use at least ${PASSWORD_MIN} characters.`}
       footer={
-        <Link to="/login" className="text-accent transition-colors duration-200 hover:text-foreground">
+        <Link to="/login" className="text-accent underline decoration-accent/50 underline-offset-4 transition-colors duration-200 hover:text-foreground">
           Back to log in
         </Link>
       }
@@ -110,7 +110,7 @@ function LinkExpired() {
       title="This link has expired"
       subtitle="Reset links work once, and only for a while."
       footer={
-        <Link to="/login" className="text-accent transition-colors duration-200 hover:text-foreground">
+        <Link to="/login" className="text-accent underline decoration-accent/50 underline-offset-4 transition-colors duration-200 hover:text-foreground">
           Back to log in
         </Link>
       }
@@ -124,7 +124,7 @@ function LinkExpired() {
         </p>
         <Link
           to="/forgot-password"
-          className="flex w-full items-center justify-center gap-2 rounded-button bg-primary px-4 py-3 text-button text-white transition-all duration-200 ease-soft hover:bg-accent active:scale-[0.98]"
+          className="flex w-full items-center justify-center gap-2 rounded-button bg-primary-solid px-4 py-3 text-button text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-[0.98]"
         >
           Send a new link
         </Link>

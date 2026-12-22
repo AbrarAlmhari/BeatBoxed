@@ -1,42 +1,51 @@
-import { useEffect } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { Suspense, useEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AuthProvider, useAuth } from '@/lib/auth'
 import { arrival } from '@/lib/authLinks'
 import { RequireAuth } from '@/components/auth/RequireAuth'
 import { AppShell } from '@/components/layout/AppShell'
 import Login from '@/pages/Login'
-import SignUp from '@/pages/SignUp'
-import ForgotPassword from '@/pages/ForgotPassword'
-import ResetPassword from '@/pages/ResetPassword'
 import Home from '@/pages/Home'
-import Explore from '@/pages/Explore'
-import RailList from '@/pages/RailList'
-import Welcome from '@/pages/Welcome'
 import { OnboardingRoot, RequireSetup } from '@/lib/onboardingContext'
-import LibraryPage from '@/pages/LibraryPage'
-import Profile from '@/pages/Profile'
-import Song from '@/pages/Song'
-import Playlist from '@/pages/Playlist'
-import Artist from '@/pages/Artist'
-import Album from '@/pages/Album'
-import SettingsPage from '@/pages/Settings'
-import MutedAccounts from '@/pages/MutedAccounts'
-import WeeklySong from '@/pages/WeeklySong'
-import Notifications from '@/pages/Notifications'
-import FollowRequests from '@/pages/FollowRequests'
-import ProfileFollows from '@/pages/ProfileFollows'
-import ProfileArtists from '@/pages/ProfileArtists'
-import ProfilePlaylists from '@/pages/ProfilePlaylists'
-import ProfileReviews from '@/pages/ProfileReviews'
-import NowPlaying from '@/pages/NowPlaying'
-import NotFound from '@/pages/NotFound'
-import About from '@/pages/About'
+import { lazyPage, preloadPages } from '@/lib/lazyPage'
+import { useRouteTitle } from '@/lib/pageTitle'
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
+
+// Home and Log in come with the app; every other page is its own download,
+// fetched ahead once the first page has settled.
+const SignUp = lazyPage(() => import('@/pages/SignUp'))
+const ForgotPassword = lazyPage(() => import('@/pages/ForgotPassword'))
+const ResetPassword = lazyPage(() => import('@/pages/ResetPassword'))
+const Explore = lazyPage(() => import('@/pages/Explore'))
+const RailList = lazyPage(() => import('@/pages/RailList'))
+const Welcome = lazyPage(() => import('@/pages/Welcome'))
+const LibraryPage = lazyPage(() => import('@/pages/LibraryPage'))
+const Profile = lazyPage(() => import('@/pages/Profile'))
+const Song = lazyPage(() => import('@/pages/Song'))
+const Playlist = lazyPage(() => import('@/pages/Playlist'))
+const Artist = lazyPage(() => import('@/pages/Artist'))
+const Album = lazyPage(() => import('@/pages/Album'))
+const SettingsPage = lazyPage(() => import('@/pages/Settings'))
+const MutedAccounts = lazyPage(() => import('@/pages/MutedAccounts'))
+const WeeklySong = lazyPage(() => import('@/pages/WeeklySong'))
+const Notifications = lazyPage(() => import('@/pages/Notifications'))
+const FollowRequests = lazyPage(() => import('@/pages/FollowRequests'))
+const ProfileFollows = lazyPage(() => import('@/pages/ProfileFollows'))
+const ProfileArtists = lazyPage(() => import('@/pages/ProfileArtists'))
+const ProfilePlaylists = lazyPage(() => import('@/pages/ProfilePlaylists'))
+const ProfileReviews = lazyPage(() => import('@/pages/ProfileReviews'))
+const NowPlaying = lazyPage(() => import('@/pages/NowPlaying'))
+const NotFound = lazyPage(() => import('@/pages/NotFound'))
+const About = lazyPage(() => import('@/pages/About'))
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <RecoveryToResetPage />
+        <PageChores />
+        <ErrorBoundary>
+        <Suspense fallback={<div className="min-h-dvh bg-background" />}>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<SignUp />} />
@@ -89,9 +98,18 @@ export default function App() {
             </Route>
           </Route>
         </Routes>
+        </Suspense>
+        </ErrorBoundary>
       </AuthProvider>
     </BrowserRouter>
   )
+}
+
+/** The tab's title for each address, and the other pages fetched ahead. */
+function PageChores() {
+  useRouteTitle(useLocation().pathname)
+  useEffect(preloadPages, [])
+  return null
 }
 
 /** The friends list became the followers list. */

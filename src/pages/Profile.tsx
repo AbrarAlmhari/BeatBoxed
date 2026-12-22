@@ -20,6 +20,7 @@ import { useToast } from '@/lib/toast'
 import { getFollowStates, getFollowedArtistsPage, getProfileDetail } from '@/lib/catalog'
 import { getWrittenReviewCount, type ReviewFilter } from '@/lib/profile'
 import type { ArtistCardModel, FollowState, ProfileDetail } from '@/lib/types'
+import { usePageTitle } from '@/lib/pageTitle'
 import { logError, logWarn } from '@/lib/log'
 
 const FILTERS: ReviewFilter[] = ['all', 'written', 'ratings']
@@ -47,6 +48,7 @@ export default function Profile() {
   const isOwn = Boolean(user && targetId === user.id)
 
   const [profile, setProfile] = useState<ProfileDetail | null>(null)
+  usePageTitle(profile && (profile.displayName || profile.username))
   const [loading, setLoading] = useState(true)
   const [followState, setFollowState] = useState<FollowState>('none')
   const [followKnown, setFollowKnown] = useState(false)

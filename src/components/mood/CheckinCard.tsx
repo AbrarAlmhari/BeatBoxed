@@ -120,7 +120,7 @@ export function CheckinCard({ variant = 'card' }: { variant?: 'card' | 'sheet' }
             <button
               type="button"
               onClick={() => setStage({ kind: 'question', step: 0 })}
-              className="min-h-12 flex-1 rounded-chip bg-primary text-button text-white transition-colors duration-200 ease-soft hover:bg-accent"
+              className="min-h-12 flex-1 rounded-chip bg-primary-solid text-button text-white transition-colors duration-200 ease-soft hover:bg-primary-deep"
             >
               Let's go
             </button>
@@ -544,7 +544,7 @@ function Result({
           type="button"
           onClick={() => (isCurrent ? player.toggle() : player.playQueue([track], 0))}
           aria-label={playing ? `Pause ${pick.title}` : `Play ${pick.title}`}
-          className="grid size-14 shrink-0 place-items-center rounded-full bg-primary text-white transition-colors duration-200 ease-soft hover:bg-accent"
+          className="grid size-14 shrink-0 place-items-center rounded-full bg-primary-solid text-white transition-colors duration-200 ease-soft hover:bg-primary-deep"
         >
           {isCurrent && player.loading ? (
             <Loader2 className="size-5 animate-spin" aria-hidden />

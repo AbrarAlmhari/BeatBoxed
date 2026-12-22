@@ -32,7 +32,10 @@ test.describe('explore rails', () => {
         ? page.getByRole('button', { name: 'Create', exact: true })
         : page.getByRole('button', { name: /what song is on your mind/i })
     ).toBeVisible()
-    await expect(rail(page, 'Trending')).toHaveCount(0)
+    // Wide screens list Trending beside the feed; the feed itself has no rails.
+    await expect(
+      page.locator('section:not(aside section)').filter({ has: page.getByRole('heading', { name: 'Trending', exact: true }) })
+    ).toHaveCount(0)
     await expect(page.getByRole('heading', { name: 'Continue Listening' })).toHaveCount(0)
   })
 

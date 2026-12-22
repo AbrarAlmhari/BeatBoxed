@@ -191,7 +191,7 @@ export default function LibraryPage() {
             <button
               type="button"
               onClick={() => setCreating(true)}
-              className="flex min-h-11 w-fit items-center gap-2 rounded-button bg-primary px-4 text-button text-white transition-all duration-200 ease-soft hover:bg-primary/90 active:scale-[0.97]"
+              className="flex min-h-11 w-fit items-center gap-2 rounded-button bg-primary-solid px-4 text-button text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-[0.97]"
             >
               <Plus className="size-4" strokeWidth={2} aria-hidden />
               New playlist

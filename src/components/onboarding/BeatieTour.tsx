@@ -341,7 +341,7 @@ export function BeatieTour() {
             ref={nextRef}
             type="button"
             onClick={next}
-            className="min-h-11 rounded-chip bg-primary px-5 text-button text-white transition-colors duration-200 ease-soft hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="min-h-11 rounded-chip bg-primary-solid px-5 text-button text-white transition-colors duration-200 ease-soft hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {index === TOUR_STEPS.length - 1 ? 'Finish' : 'Next'}
           </button>

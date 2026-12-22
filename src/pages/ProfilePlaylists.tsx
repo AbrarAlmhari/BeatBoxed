@@ -151,7 +151,7 @@ export default function ProfilePlaylists() {
               <button
                 type="button"
                 onClick={() => setCreating(true)}
-                className="flex w-fit items-center gap-2 rounded-button bg-primary px-4 py-2 text-button text-white transition-all duration-200 ease-soft hover:bg-primary/90 active:scale-[0.97]"
+                className="flex w-fit items-center gap-2 rounded-button bg-primary-solid px-4 py-2 text-button text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-[0.97]"
               >
                 <Plus className="size-4" strokeWidth={2} aria-hidden />
                 New playlist

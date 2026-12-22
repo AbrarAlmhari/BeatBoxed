@@ -212,7 +212,7 @@ function LinePanel({
             <button
               type="button"
               onClick={() => void explain()}
-              className="flex min-h-11 w-fit items-center gap-2 rounded-button bg-primary px-3.5 text-button text-white transition-colors duration-200 ease-soft hover:bg-accent"
+              className="flex min-h-11 w-fit items-center gap-2 rounded-button bg-primary-solid px-3.5 text-button text-white transition-colors duration-200 ease-soft hover:bg-primary-deep"
             >
               <BeatieImage mood="mark" size={16} />
               Explain this line

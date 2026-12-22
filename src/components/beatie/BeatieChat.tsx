@@ -114,7 +114,7 @@ export function BeatieChat({
           <button
             type="button"
             onClick={() => void explain()}
-            className="flex w-fit items-center gap-2 rounded-button bg-primary px-4 py-2.5 text-button text-white transition-all duration-200 ease-soft hover:bg-accent active:scale-[0.98]"
+            className="flex w-fit items-center gap-2 rounded-button bg-primary-solid px-4 py-2.5 text-button text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-[0.98]"
           >
             <BeatieImage mood="mark" size={18} />
             {EXPLAIN_QUESTION}
@@ -181,7 +181,7 @@ export function BeatieChat({
             type="submit"
             disabled={pending || question.trim() === ''}
             aria-label="Ask Beatie"
-            className="grid size-[46px] shrink-0 place-items-center rounded-button bg-[linear-gradient(135deg,#8b5cf6,#7c3aed)] bg-primary text-white transition-all duration-200 ease-soft hover:bg-accent active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary"
+            className="grid size-[46px] shrink-0 place-items-center rounded-button bg-[linear-gradient(135deg,#8b5cf6,#7c3aed)] bg-primary-solid text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary-solid"
           >
             <ArrowUp className="size-5" strokeWidth={2.25} />
           </button>

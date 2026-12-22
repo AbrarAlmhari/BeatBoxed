@@ -46,8 +46,24 @@ function requireClient(): SupabaseClient {
   return supabase
 }
 
+/**
+ * Supabase sends the session again every time someone comes back to the
+ * tab, and on each token refresh, with a new object for the same person.
+ * Pages load their data for `user`, so handing them a new one each time
+ * would reload the page under whoever is reading, or writing a review.
+ */
+function sameUser(a: User | null, b: User | null) {
+  return (
+    a?.id === b?.id &&
+    a?.email === b?.email &&
+    a?.new_email === b?.new_email &&
+    JSON.stringify(a?.user_metadata) === JSON.stringify(b?.user_metadata)
+  )
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
+  const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -56,13 +72,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
 
+    const accept = (next: Session | null) => {
+      setSession(next)
+      setUser((before) => (sameUser(before, next?.user ?? null) ? before : (next?.user ?? null)))
+    }
+
     supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
+      accept(data.session)
       setLoading(false)
     })
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next)
+      accept(next)
       setLoading(false)
     })
 
@@ -72,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       session,
-      user: session?.user ?? null,
+      user,
       loading,
 
       async signIn(email, password) {
@@ -138,7 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) throw error
       },
     }),
-    [session, loading]
+    [session, user, loading]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

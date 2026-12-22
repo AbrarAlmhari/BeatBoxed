@@ -166,7 +166,7 @@ export default function RailList() {
                     type="button"
                     onClick={() => (isCurrent ? player.toggle() : player.playQueue(items, i))}
                     aria-label={isCurrent && player.isPlaying ? `Pause ${song.title}` : `Play ${song.title}`}
-                    className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white transition-all duration-200 ease-soft hover:bg-accent active:scale-95"
+                    className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-solid text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-95"
                   >
                     {isCurrent && player.loading ? (
                       <Loader2 className="size-[18px] animate-spin" strokeWidth={2.5} aria-hidden />

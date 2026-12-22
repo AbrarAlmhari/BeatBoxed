@@ -28,6 +28,7 @@ import {
 } from '@/lib/catalog'
 import { useAuth } from '@/lib/auth'
 import type { LyricsResult, SongDetail } from '@/lib/types'
+import { usePageTitle } from '@/lib/pageTitle'
 import { logError, logWarn } from '@/lib/log'
 
 type Section = 'about' | 'beatie' | 'lyrics' | 'reviews'
@@ -69,6 +70,7 @@ export default function Song() {
   const replyToTarget = searchParams.get('reply') === '1'
 
   const [song, setSong] = useState<SongDetail | null>(null)
+  usePageTitle(song && (song.artist ? `${song.title} by ${song.artist.name}` : song.title))
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [stats, setStats] = useState<{

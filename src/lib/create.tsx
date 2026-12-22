@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ReviewComposer } from '@/components/feed/ReviewComposer'
+import { QuickSearch } from '@/components/search/QuickSearch'
 import { AskBeatieSheet } from '@/components/beatie/AskBeatieSheet'
 import { useToast } from '@/lib/toast'
 import type { FeedReview } from '@/lib/feed'
@@ -12,6 +13,8 @@ type CreateApi = {
   openComposer: () => void
   /** Ask Beatie's song picker and chat. */
   openBeatie: () => void
+  /** Quick search (Ctrl K). */
+  openSearch: () => void
   /**
    * Home shows a posted review at the top of its feed; while it's on
    * screen it handles "posted". Anywhere else a toast links to the song.
@@ -28,6 +31,8 @@ const Ctx = createContext<CreateApi | null>(null)
 export function CreateProvider({ children }: { children: ReactNode }) {
   const [composing, setComposing] = useState(false)
   const [asking, setAsking] = useState(false)
+  const [searching, setSearching] = useState(false)
+  const closeSearch = useCallback(() => setSearching(false), [])
   const handler = useRef<PostedHandler | null>(null)
   const toast = useToast()
   const navigate = useNavigate()
@@ -36,6 +41,7 @@ export function CreateProvider({ children }: { children: ReactNode }) {
     () => ({
       openComposer: () => setComposing(true),
       openBeatie: () => setAsking(true),
+      openSearch: () => setSearching(true),
       setPostedHandler: (fn) => {
         handler.current = fn
       },
@@ -61,6 +67,7 @@ export function CreateProvider({ children }: { children: ReactNode }) {
       {children}
       <ReviewComposer open={composing} onClose={() => setComposing(false)} onPosted={onPosted} />
       <AskBeatieSheet open={asking} onClose={() => setAsking(false)} />
+      <QuickSearch open={searching} onClose={closeSearch} />
     </Ctx.Provider>
   )
 }

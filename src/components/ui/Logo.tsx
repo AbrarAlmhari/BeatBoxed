@@ -1,34 +1,21 @@
-import full from '@/assets/logo-full.png'
-import icon from '@/assets/beatboxed-icon.png'
+import full from '@/assets/logo-full.webp'
+import icon from '@/assets/beatboxed-icon.webp'
 import { cn } from '@/lib/cn'
 
 /**
- * Glow presets. drop-shadow follows the PNG's alpha shape, so the bloom hugs
- * the letterforms instead of sitting behind a rectangle — but the blur radii
- * are absolute pixels, so they have to scale with how big the mark renders or
- * a large-logo tuning turns to mush at icon size.
- *
- * Inner layers use Primary, the outer falloff Accent (theme tokens).
- * Opacities stay in the 0.15–0.35 band.
+ * The artwork is dark, so on the app's dark background it's turned light
+ * (the hue rotation keeps its purples purple) and lit violet. drop-shadow
+ * follows the image's shape, but its blur is in pixels, so each size has its
+ * own.
  */
-const primary = (pct: number) => `color-mix(in srgb, var(--color-primary) ${pct}%, transparent)`
-const accent = (pct: number) => `color-mix(in srgb, var(--color-accent) ${pct}%, transparent)`
-
+const LIGHT = 'invert(1) hue-rotate(180deg) saturate(1.4)'
 const GLOW = {
-  /** ~260–288px wide — the auth page wordmark. */
-  lg: `drop-shadow(0 0 8px ${primary(35)})
-       drop-shadow(0 0 24px ${primary(25)})
-       drop-shadow(0 0 56px ${accent(15)})`,
-  /** ~120–150px wide — sidebar and top-bar wordmarks. */
-  md: `drop-shadow(0 0 4px ${primary(35)})
-       drop-shadow(0 0 12px ${primary(25)})
-       drop-shadow(0 0 28px ${accent(15)})`,
-  /** ~36–40px — the standalone boombox mark. */
-  sm: `drop-shadow(0 0 3px ${primary(35)})
-       drop-shadow(0 0 8px ${primary(25)})
-       drop-shadow(0 0 18px ${accent(15)})`,
-  /** v3 top bar: the dark artwork turned light and lit violet. */
-  v3: 'invert(1) hue-rotate(180deg) saturate(1.4) drop-shadow(0 0 8px rgba(139,92,246,0.55))',
+  /** ~260–288px wide: the auth pages' wordmark. */
+  lg: `${LIGHT} drop-shadow(0 0 16px rgb(139 92 246 / 0.5))`,
+  /** ~120–150px wide: the sidebar and top bar wordmarks. */
+  md: `${LIGHT} drop-shadow(0 0 8px rgb(139 92 246 / 0.55))`,
+  /** ~36–40px: the boombox on its own. */
+  sm: `${LIGHT} drop-shadow(0 0 5px rgb(139 92 246 / 0.55))`,
 } as const
 
 export function Logo({

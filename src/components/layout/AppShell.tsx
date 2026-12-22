@@ -1,5 +1,5 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Sidebar } from './Sidebar'
 import { BottomTabBar } from './BottomTabBar'
 import { TopBar } from './TopBar'
@@ -9,7 +9,11 @@ import { BeatieTour } from '@/components/onboarding/BeatieTour'
 import { PlayerProvider, usePlayer } from '@/lib/player'
 import { FollowsProvider } from '@/lib/follows'
 import { ToastProvider, useToast } from '@/lib/toast'
-import { CreateProvider } from '@/lib/create'
+import { CreateProvider, useCreate } from '@/lib/create'
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
+import { PageLoading } from '@/components/ui/PageLoading'
+import { useScrollMemory } from '@/lib/scrollMemory'
+import { useShortcuts } from '@/lib/shortcuts'
 
 /**
  * The provider wraps the shell rather than a page, so audio survives
@@ -31,13 +35,13 @@ export function AppShell() {
 
 function ShellBody() {
   const { pathname } = useLocation()
-  const { current } = usePlayer()
+  const { current, toggle, unavailable } = usePlayer()
+  const create = useCreate()
   // The mini player steps aside on Now Playing, so its space does too.
   const miniPlayerShown = Boolean(current) && pathname !== '/now-playing'
 
-  useEffect(() => {
-    window.scrollTo({ top: 0 })
-  }, [pathname])
+  useScrollMemory()
+  useShortcuts({ search: create.openSearch, playPause: current && !unavailable ? () => toggle() : null })
 
   // A page outside the shell can leave a message for the next one, e.g.
   // reset password's "Password updated" on Home: navigate(to, { state: {
@@ -54,13 +58,21 @@ function ShellBody() {
 
   return (
     <div className="min-h-dvh bg-background">
+      <a
+        href="#main"
+        className="fixed left-3 top-3 z-[60] -translate-y-20 rounded-button bg-primary-solid px-4 py-3 text-button text-white focus:translate-y-0"
+      >
+        Skip to content
+      </a>
       {/* No app-wide wash: each page brings its own PageGlow (or none). */}
       <Sidebar />
 
       <div className="relative md:pl-20 lg:pl-60">
         <main
+          id="main"
+          tabIndex={-1}
           className={cn(
-            'mx-auto w-full max-w-[1400px] px-4 pt-0 sm:px-6 lg:px-8',
+            'mx-auto w-full max-w-[1400px] outline-none focus-visible:shadow-none px-4 pt-0 sm:px-6 lg:px-8',
             // Clear the bottom nav, and the mini player when it's showing.
             // Bar 60 + home indicator + 16; the mini player adds its own height.
             miniPlayerShown
@@ -71,7 +83,11 @@ function ShellBody() {
           <TopBar />
           {/* Re-keying on pathname restarts the entrance animation per tab. */}
           <div key={pathname} className="animate-page-in pt-2">
-            <Outlet />
+            <ErrorBoundary>
+              <Suspense fallback={<PageLoading />}>
+                <Outlet />
+              </Suspense>
+            </ErrorBoundary>
           </div>
         </main>
       </div>

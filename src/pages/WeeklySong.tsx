@@ -104,7 +104,7 @@ export default function WeeklySong() {
                   : player.playQueue([{ id: s.id, title: s.title, artistName: s.artistName, coverUrl: s.coverUrl, ratingAvg: week.average, reviewCount: week.ratings }], 0)
               }
               aria-label={playing ? `Pause ${s.title}` : `Play ${s.title}`}
-              className="absolute bottom-2 right-2 grid size-11 place-items-center rounded-full bg-primary text-white shadow-raised transition-colors duration-200 ease-soft hover:bg-accent"
+              className="absolute bottom-2 right-2 grid size-11 place-items-center rounded-full bg-primary-solid text-white shadow-raised transition-colors duration-200 ease-soft hover:bg-primary-deep"
             >
               {isCurrent && player.loading ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -116,9 +116,11 @@ export default function WeeklySong() {
             </button>
           </div>
           <div className="flex min-w-0 flex-col gap-1">
-            <Link to={`/song/${s.id}`} dir="auto" className="text-page-title transition-colors duration-200 ease-soft hover:text-accent">
-              {s.title}
-            </Link>
+            <h1 dir="auto" className="text-page-title">
+              <Link to={`/song/${s.id}`} className="transition-colors duration-200 ease-soft hover:text-accent">
+                {s.title}
+              </Link>
+            </h1>
             {s.artistId ? (
               <Link to={`/artist/${s.artistId}`} className="w-fit text-body text-muted-foreground hover:text-foreground">
                 {s.artistName}

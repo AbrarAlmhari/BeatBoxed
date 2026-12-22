@@ -118,7 +118,7 @@ export function SetupFrame({
           type="button"
           onClick={primary.onClick}
           disabled={primary.disabled || primary.pending}
-          className="flex min-h-13 w-full items-center justify-center gap-2 rounded-chip bg-primary px-6 text-[17px] font-semibold text-white transition-all duration-200 ease-soft hover:bg-accent active:scale-[0.99] disabled:opacity-50 disabled:hover:bg-primary"
+          className="flex min-h-13 w-full items-center justify-center gap-2 rounded-chip bg-primary-solid px-6 text-[17px] font-semibold text-white transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-[0.99] disabled:opacity-50 disabled:hover:bg-primary-solid"
         >
           {primary.pending && <Loader2 className="size-5 animate-spin motion-reduce:animate-none" strokeWidth={2.5} aria-hidden />}
           {primary.label}

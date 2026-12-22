@@ -45,7 +45,7 @@ export function FollowRequestActions({
         type="button"
         onClick={(e) => void act(true, e)}
         disabled={pending}
-        className={cn(base, 'bg-primary text-white hover:bg-accent')}
+        className={cn(base, 'bg-primary-solid text-white hover:bg-primary-deep')}
       >
         <UserCheck className="size-3.5" strokeWidth={2} />
         Accept

@@ -24,6 +24,7 @@ import {
   type ArtistAlbum,
   type ArtistDetail,
 } from '@/lib/artists'
+import { usePageTitle } from '@/lib/pageTitle'
 import { logError } from '@/lib/log'
 
 type Tab = 'albums' | 'singles'
@@ -33,6 +34,7 @@ export default function Artist() {
   const player = usePlayer()
 
   const [artist, setArtist] = useState<ArtistDetail | null>(null)
+  usePageTitle(artist?.name)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const [tab, setTab] = useState<Tab>('albums')

@@ -160,7 +160,7 @@ export function CommentComposer({
             <button
               type="submit"
               disabled={!canSend}
-              className="flex min-h-10 items-center gap-2 rounded-chip bg-primary px-5 text-button text-white transition-colors duration-200 ease-soft hover:bg-accent disabled:opacity-50"
+              className="flex min-h-10 items-center gap-2 rounded-chip bg-primary-solid px-5 text-button text-white transition-colors duration-200 ease-soft hover:bg-primary-deep disabled:opacity-50"
             >
               {sending && <Loader2 className="size-4 animate-spin" strokeWidth={2} aria-hidden />}
               Reply
@@ -201,7 +201,7 @@ export function CommentComposer({
           type="submit"
           disabled={!canSend}
           aria-label={replyingTo ? 'Send reply' : 'Post comment'}
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-white transition-colors duration-200 ease-soft hover:bg-accent disabled:bg-white/10 disabled:text-muted-foreground"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-solid text-white transition-colors duration-200 ease-soft hover:bg-primary-deep disabled:bg-white/10 disabled:text-muted-foreground"
         >
           {sending ? (
             <Loader2 className="size-4 animate-spin" strokeWidth={2} aria-hidden />

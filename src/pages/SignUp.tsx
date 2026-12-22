@@ -90,7 +90,7 @@ export default function SignUp() {
           Already have an account?{' '}
           <Link
             to="/login"
-            className="text-accent transition-colors duration-200 hover:text-foreground"
+            className="text-accent underline decoration-accent/50 underline-offset-4 transition-colors duration-200 hover:text-foreground"
           >
             Log in
           </Link>

@@ -6,6 +6,8 @@ import { CheckinCard } from '@/components/mood/CheckinCard'
 import { SongOfTheWeekFull, SongOfTheWeekMini } from '@/components/mood/SongOfTheWeek'
 import { AskBeatiePill, BeatieHello, useBeatieHello } from '@/components/beatie/AskBeatiePill'
 import { BeatieImage } from '@/components/beatie/BeatieImage'
+import { HomeAside } from '@/components/home/HomeAside'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { PersonCard } from '@/components/people/PersonCard'
 import { WelcomeCard } from '@/components/onboarding/WelcomeCard'
 import { useOnboarding } from '@/lib/onboardingContext'
@@ -124,6 +126,8 @@ export default function Home() {
   const [highlightId, setHighlightId] = useState<string | null>(null)
   const create = useCreate()
   const wide = useWideLayout()
+  /** Room beside the feed for Trending and people to follow. */
+  const roomy = useMediaQuery('(min-width: 1280px)')
   const hello = useBeatieHello()
 
   /* Song of the week: full at the top, or folded into the tab row. */
@@ -471,6 +475,7 @@ export default function Home() {
     // Full width, so the glow spreads past the feed column on desktop.
     <div className="relative isolate">
       <PageGlow strength="soft" />
+    <div className={cn(roomy && 'mx-auto grid max-w-[1016px] grid-cols-[minmax(0,1fr)_304px] gap-10')}>
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 pb-4 md:gap-5">
       <h1 className="sr-only">Home</h1>
 
@@ -609,6 +614,8 @@ export default function Home() {
         )}
       </section>
 
+    </div>
+    {roomy && <HomeAside />}
     </div>
     </div>
   )

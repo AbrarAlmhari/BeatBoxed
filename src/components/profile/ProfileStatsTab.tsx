@@ -82,6 +82,7 @@ export function ProfileStatsTab({
 
   return (
     <section aria-label="Music stats" className="grid grid-cols-1 gap-3.5 md:grid-cols-12 md:gap-4">
+      <h2 className="sr-only">Stats</h2>
       <RangeControl value={range} onChange={setRange} />
 
       {current?.status === 'error' ? (
@@ -266,7 +267,7 @@ function StatsBody({
       <button
         type="button"
         onClick={() => void share()}
-        className="flex min-h-13 items-center justify-center gap-2 rounded-card bg-primary px-5 text-button text-white shadow-card transition-all duration-200 ease-soft hover:bg-accent active:scale-[0.99] md:col-span-4 md:col-start-9"
+        className="flex min-h-13 items-center justify-center gap-2 rounded-card bg-primary-solid px-5 text-button text-white shadow-card transition-all duration-200 ease-soft hover:bg-primary-deep active:scale-[0.99] md:col-span-4 md:col-start-9"
       >
         <Share2 className="size-[18px]" strokeWidth={2} aria-hidden />
         Share my stats
