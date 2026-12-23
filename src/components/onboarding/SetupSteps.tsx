@@ -17,7 +17,6 @@ import { useOnboarding } from '@/lib/onboardingContext'
 import {
   AVATAR_MAX_BYTES,
   AVATAR_TYPES,
-  getFollowedArtistIds,
   searchCatalog,
   setSongLike,
   updateProfile,
@@ -649,11 +648,16 @@ export function StepSongs({
   const [error, setError] = useState<string | null>(null)
 
   // Songs by the artists they follow (just now, in step 5); by their tags
-  // if they follow none. Only songs already in the catalog.
+  // if they follow none. Only songs already in the catalog. The follows come
+  // from the app, not the database: Continue can be tapped before the last
+  // follow has finished saving.
+  const { followedIds, loading: followsLoading } = useFollows()
+  const artists = [...followedIds].sort().join(',')
   useEffect(() => {
+    if (followsLoading) return
     let cancelled = false
-    getFollowedArtistIds(userId)
-      .then((ids) => suggestedSongs([...ids], ids.size ? [] : profile.tags, 5))
+    const ids = artists ? artists.split(',') : []
+    suggestedSongs(ids, ids.length ? [] : profile.tags, 5)
       .then((songs) => !cancelled && setSuggestions(songs))
       .catch((err) => {
         logError('onboarding', 'suggested songs failed', { error: err })
@@ -662,7 +666,7 @@ export function StepSongs({
     return () => {
       cancelled = true
     }
-  }, [userId, profile.tags])
+  }, [artists, followsLoading, profile.tags])
 
   // The same song search the review composer's picker uses.
   useEffect(() => {

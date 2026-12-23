@@ -38,6 +38,8 @@ import { logError } from './log'
  * the tap applied on top, rather than undoing it on screen.
  */
 type FollowsApi = {
+  /** Every followed artist, including a tap that's still being saved. */
+  followedIds: ReadonlySet<string>
   isFollowing: (artistId: string) => boolean
   /** True only for the very first load of a user's set. */
   loading: boolean
@@ -157,8 +159,8 @@ export function FollowsProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo<FollowsApi>(
-    () => ({ isFollowing, loading, error, retry, toggleFollow }),
-    [isFollowing, loading, error, retry, toggleFollow]
+    () => ({ followedIds: ids, isFollowing, loading, error, retry, toggleFollow }),
+    [ids, isFollowing, loading, error, retry, toggleFollow]
   )
 
   return <FollowsContext.Provider value={value}>{children}</FollowsContext.Provider>

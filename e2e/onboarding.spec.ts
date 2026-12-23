@@ -119,6 +119,28 @@ test.describe('onboarding', () => {
     await expect(page).toHaveURL(/\/$/)
   })
 
+  test('Continue before a follow has saved still suggests songs by that artist', async ({ page }) => {
+    const me = await createNewUser('ob-quick')
+    await adminFetch(`/rest/v1/profiles?id=eq.${me.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ setup_step: 5, display_name: 'Quick', favorite_genres: ['Pop', 'Rock', 'Indie'] }),
+    })
+    // The follow takes three seconds to save.
+    await page.route(/\/rest\/v1\/follows/, async (route) => {
+      if (route.request().method() === 'POST') await new Promise((r) => setTimeout(r, 3000))
+      await route.continue()
+    })
+    await login(page, me.email)
+    await expect(stepLabel(page, 5)).toBeVisible()
+    await page.getByRole('list', { name: 'Suggested artists' }).getByRole('button').first().click()
+    const asked = page.waitForRequest(/rpc\/suggested_songs/)
+    await cont(page).click()
+    expect((await asked).postDataJSON().p_artist_ids).toHaveLength(1)
+    await expect(
+      page.getByRole('list', { name: 'Suggested songs' }).getByRole('button', { name: /^Like / }).first()
+    ).toBeVisible()
+  })
+
   test('leaving halfway resumes at the same step, and the app sends you back to it', async ({ page }) => {
     const me = await createNewUser('ob-resume')
     await login(page, me.email)

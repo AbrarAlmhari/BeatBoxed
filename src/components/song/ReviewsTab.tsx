@@ -52,19 +52,22 @@ export function ReviewsTab({
   const [deleting, setDeleting] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** Counts reads of the list, so an older answer never replaces a newer one. */
+  const latestRead = useRef(0)
 
   useEffect(() => {
     let cancelled = false
+    const read = ++latestRead.current
     setReviews(null)
     getSongReviews(songId, { limit: PAGE_SIZE, viewerId: user?.id })
       .then(({ reviews: r, total: t }) => {
-        if (cancelled) return
+        if (cancelled || read !== latestRead.current) return
         setReviews(r)
         setTotal(t)
       })
       .catch((err: unknown) => {
         logError('song', 'reviews lookup failed', { error: err })
-        if (!cancelled) {
+        if (!cancelled && read === latestRead.current) {
           setReviews([])
           setTotal(0)
         }
@@ -74,13 +77,19 @@ export function ReviewsTab({
     }
   }, [songId, user?.id])
 
-  /** Re-read everything already on screen, so a write can't desync the list. */
+  /**
+   * Re-read everything already on screen, so a write can't desync the list.
+   * Only the newest read counts: with two quick changes, the first one's
+   * answer can arrive last and bring back a rating that was just cleared.
+   */
   const refreshLoaded = useCallback(
     async (loadedCount: number) => {
+      const read = ++latestRead.current
       const { reviews: r, total: t } = await getSongReviews(songId, {
         limit: Math.max(loadedCount, PAGE_SIZE),
         viewerId: user?.id,
       })
+      if (read !== latestRead.current) return
       setReviews(r)
       setTotal(t)
     },

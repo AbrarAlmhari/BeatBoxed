@@ -214,10 +214,15 @@ export default function Song() {
     return () => clearTimeout(t)
   }, [song, location.hash])
 
+  // Only the newest answer counts: two quick changes can be answered out of order.
+  const latestStats = useRef(0)
   const refreshStats = useCallback(() => {
     if (!song) return
+    const read = ++latestStats.current
     getSongRatingStats(song.id)
-      .then(setStats)
+      .then((s) => {
+        if (read === latestStats.current) setStats(s)
+      })
       .catch((err) => logWarn('song', 'rating refresh failed', { song: id, error: err }))
   }, [song])
 
